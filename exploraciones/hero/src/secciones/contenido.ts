@@ -58,10 +58,10 @@ for (const n of [...noticias.notas].sort((a, b) => b.fecha.localeCompare(a.fecha
   seccion.tarjetas.push(tarjetaNoticia(n));
 }
 
-// Franja automática: el sitio no aloja la nota, la promociona y enlaza al original. Muestra las 8 más recientes,
-// con un máximo de 3 por organismo para que ninguna fuente tape a las demás.
-const POR_ORGANISMO = 3;
-const VISIBLES = 8;
+// Franja automática: el sitio no aloja la nota, la promociona y enlaza al original. Muestra las 12 más recientes,
+// con un máximo de 4 por organismo para que ninguna fuente tape a las demás.
+const POR_ORGANISMO = 4;
+const VISIBLES = 12;
 const cuenta = new Map<string, number>();
 const notasAutomaticas = [...automaticas.notas].sort((a, b) => b.fecha.localeCompare(a.fecha)).filter(n => {
   const c = cuenta.get(n.organismo) ?? 0;

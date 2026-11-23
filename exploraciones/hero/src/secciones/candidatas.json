@@ -1,6 +1,6 @@
 {
   "aviso": "Archivo de trabajo: el sitio NO lo importa. Son hallazgos que no pasaron los controles automáticos (ver «motivo»); una persona decide si los pasa a noticias.json o investigaciones.json.",
-  "actualizadoEl": "2026-11-22",
+  "actualizadoEl": "2026-11-23",
   "noticias": [
     {
       "estado": "pendiente",
@@ -109,6 +109,130 @@
       },
       "imagen": null,
       "detectadaEl": "2026-11-22"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Coincide por palabras clave en el feed general de CADIC, fuera de la etiqueta Antártida.",
+      "fotoOriginal": "https://cadic.conicet.gov.ar/wp-content/uploads/sites/19/2026/10/Fotos-WEB-Convenio-Perros-Asilvestrados-995x560-1.png",
+      "id": "cadic-el-conicet-y-el-gobierno-de-tierra-del",
+      "titulo": "El CONICET y el gobierno de Tierra del Fuego firmaron un convenio para el manejo de perros asilvestrados",
+      "organismo": "CADIC-CONICET",
+      "fecha": "2026-10-08",
+      "idioma": "es",
+      "url": "https://cadic.conicet.gov.ar/el-conicet-y-el-gobierno-de-tierra-del-fuego-firmaron-un-convenio-para-el-manejo-de-perros-asilvestrados/",
+      "extracto": "El CONICET -a través del CADIC- y el Gobierno de Tierra del Fuego, a través del Ministerio de Producción y Ambiente, suscribieron recientemente un Convenio de Asistencia Técnica (AT) destinado al desarrollo de un plan de acción para caracterizar, monitorear…",
+      "licenciaTexto": {
+        "nombre": "CC BY 2.5 AR",
+        "url": "https://creativecommons.org/licenses/by/2.5/ar/"
+      },
+      "imagen": null,
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "La fuente no tiene permiso documentado para reutilizar fotos.",
+      "fotoOriginal": "https://www.antarctica.gov.au/site/assets/files/118528/banner-1.1200x630.jpg",
+      "id": "aad-leading-the-way-into-a-new-season-in",
+      "titulo": "Leading the way into a new season in Antarctica",
+      "organismo": "Australian Antarctic Program",
+      "fecha": "2026-10-08",
+      "idioma": "en",
+      "url": "https://www.antarctica.gov.au/news/2026/leading-the-way-into-a-new-season-in-antarctica/",
+      "extracto": null,
+      "licenciaTexto": null,
+      "imagen": null,
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "descartada",
+      "motivo": "Análisis casi enteramente sobre el Ártico; pasa el filtro por una mención antártica al pasar.",
+      "organismo": "NSIDC",
+      "titulo": "\"Stranger Things\" in the 2026 Arctic",
+      "fecha": "2026-10-07",
+      "idioma": "en",
+      "url": "https://nsidc.org/sea-ice-today/analyses/stranger-things-2026-arctic",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "La fuente no tiene permiso documentado para reutilizar fotos.",
+      "fotoOriginal": "https://www.antarctica.gov.au/site/assets/files/118165/expos_in_the_field_james_greenhalgh.1200x630.jpeg",
+      "id": "aad-australian-antarctic-program-launches-recruitment-campaign-for-2027",
+      "titulo": "Australian Antarctic Program launches recruitment campaign for 2027/28 season",
+      "organismo": "Australian Antarctic Program",
+      "fecha": "2026-10-01",
+      "idioma": "en",
+      "url": "https://www.antarctica.gov.au/news/2026/australian-antarctic-program-starts-recruitment-campaign/",
+      "extracto": null,
+      "licenciaTexto": null,
+      "imagen": null,
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "La fuente no tiene permiso documentado para reutilizar fotos.",
+      "fotoOriginal": "https://www.antarctica.gov.au/site/assets/files/118135/rogers_head_doug_thost.1200x630.jpg",
+      "id": "aad-public-consultation-opens-on-draft-marine-reserve-management",
+      "titulo": "Public consultation opens on Draft Marine Reserve Management Plan for Heard Island and McDonald Islands",
+      "organismo": "Australian Antarctic Program",
+      "fecha": "2026-09-28",
+      "idioma": "en",
+      "url": "https://www.antarctica.gov.au/news/2026/public-consultation-opens-on-draft-marine-reserve-management-plan-for-heard-island-and-mcdonald-islands/",
+      "extracto": null,
+      "licenciaTexto": null,
+      "imagen": null,
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "La fuente no tiene permiso documentado para reutilizar fotos.",
+      "fotoOriginal": "https://www.antarctica.gov.au/site/assets/files/118127/summer_walks_-_nelson_clegg.1200x630.jpg",
+      "id": "aad-how-long-will-i-be-away-and-do",
+      "titulo": "'How long will I be away?' and 'Do I have to have my appendix out?': Frequently Asked Questions about working for the Australian Antarctic Program",
+      "organismo": "Australian Antarctic Program",
+      "fecha": "2026-09-21",
+      "idioma": "en",
+      "url": "https://www.antarctica.gov.au/news/2026/how-long-will-i-be-there-and-do-i-have-to-have-my-appendix-removed-frequently-asked-questions-about-working-for-the-australian/",
+      "extracto": null,
+      "licenciaTexto": null,
+      "imagen": null,
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Coincide por palabras clave en el feed general de CADIC, fuera de la etiqueta Antártida.",
+      "fotoOriginal": "https://cadic.conicet.gov.ar/wp-content/uploads/sites/19/2026/09/Fotos-web-Otono-Calido-2026.png",
+      "id": "cadic-el-cadic-registro-el-invierno-con-menos-nieve",
+      "titulo": "El CADIC registró el invierno con menos nieve caída desde 1985",
+      "organismo": "CADIC-CONICET",
+      "fecha": "2026-09-10",
+      "idioma": "es",
+      "url": "https://cadic.conicet.gov.ar/el-cadic-registro-el-invierno-con-menos-nieve-caida-desde-1985/",
+      "extracto": "Según los datos de la Estación Meteorológica del CADIC, proporcionados por el Servicio de Información Ambiental y Geográfica (SIAG), durante el invierno meteorológico de 2026 —junio, julio y agosto— se registró en Ushuaia la menor cantidad de nieve caída desde…",
+      "licenciaTexto": {
+        "nombre": "CC BY 2.5 AR",
+        "url": "https://creativecommons.org/licenses/by/2.5/ar/"
+      },
+      "imagen": null,
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "La página de la nota no muestra la licencia esperada.",
+      "fotoOriginal": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/iotd/2026/sensing-the-poles%E2%80%99-hidden-heat/seasonaltempbal_prefire_2026_th.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+      "id": "nasa-sensing-the-poles-hidden-heat",
+      "titulo": "Sensing the Poles’ Hidden Heat",
+      "organismo": "NASA Earth Observatory",
+      "fecha": "2026-08-07",
+      "idioma": "en",
+      "url": "https://science.nasa.gov/earth/earth-observatory/sensing-the-poles-hidden-heat/",
+      "extracto": "New animations from NASA’s PREFIRE mission reveal two years of seasonal temperature swings at the Arctic and Antarctic.",
+      "licenciaTexto": {
+        "nombre": "uso con crédito",
+        "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+      },
+      "imagen": null,
+      "detectadaEl": "2026-11-23"
     }
   ],
   "papers": [
@@ -181,6 +305,271 @@
       ],
       "pertinencia": "Antárt",
       "detectadaEl": "2026-11-22"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «preprint» (sin revisión por pares o no es artículo).",
+      "titulo": "Ice Supersaturation and Enhanced Overturning during Antarctic Moisture Intrusions: Observations from the T-SCAN Campaign",
+      "autores": [
+        "Paola Rodriguez Imazio",
+        "Pablo D. Mininni",
+        "Alejandro Aníbal Godoy",
+        "Yanina García Skabar",
+        "Eugenia Maria Garbarini",
+        "Fernando Nollas",
+        "Adriana Maria Gulisano",
+        "Vito Vitale"
+      ],
+      "revista": "Research Square",
+      "anio": 2026,
+      "fecha": "2026-10-07",
+      "tipo": "preprint",
+      "doi": "10.21203/rs.3.rs-11129737/v1",
+      "url": "https://doi.org/10.21203/rs.3.rs-11129737/v1",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7220842119",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «dataset» (sin revisión por pares o no es artículo).",
+      "titulo": "Data and code for: Plant diversity loss and morphospace reorganisation across the Antarctic K–Pg boundary",
+      "autores": [
+        "Luis Palazzesi",
+        "Vanessa C. Bowman",
+        "C. Panti",
+        "Sol Noetinger",
+        "D. A. Fernandez",
+        "Adolfina Savoretti",
+        "González Estebenet",
+        "M. V. Guler",
+        "Viviana D. Barreda"
+      ],
+      "revista": "Zenodo (CERN European Organization for Nuclear Research)",
+      "anio": 2026,
+      "fecha": "2026-10-02",
+      "tipo": "dataset",
+      "doi": "10.5281/zenodo.23103570",
+      "url": "https://doi.org/10.5281/zenodo.23103570",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7215900742",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «dataset» (sin revisión por pares o no es artículo).",
+      "titulo": "Data informing the Research and Monitoring Plan of the proposed Marine Protected Area in Domain 1 (D1MPA)",
+      "autores": [
+        "Yanina Vanesa Sica",
+        "Laura Maria Solari",
+        "Daniela González",
+        "Francisco Santa Cruz",
+        "Lucas Krüger",
+        "Dolores Deregibus",
+        "Romina Fossati",
+        "M. Mercedes Santos"
+      ],
+      "revista": "Zenodo (CERN European Organization for Nuclear Research)",
+      "anio": 2026,
+      "fecha": "2026-09-17",
+      "tipo": "dataset",
+      "doi": "10.5281/zenodo.22808483",
+      "url": "https://doi.org/10.5281/zenodo.22808483",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7213512401",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «supplementary-materials» (sin revisión por pares o no es artículo).",
+      "titulo": "Supplementary material: Paleo shorelines of Patagonia preserve record of Southern Ocean wave climate (Melly et al., 2026)",
+      "autores": [
+        "Jacob Melly",
+        "Ian Goodwin",
+        "Nikos Georgiou",
+        "Sebastián Richiano",
+        "Alejandro Montes",
+        "Giovanni Scardino",
+        "Deirdre D. Ryan",
+        "Evan James Gowan",
+        "Giovanni Scicchitano",
+        "Alessio Rovere"
+      ],
+      "revista": "Zenodo (CERN European Organization for Nuclear Research)",
+      "anio": 2026,
+      "fecha": "2026-09-08",
+      "tipo": "supplementary-materials",
+      "doi": "10.5281/zenodo.22653966",
+      "url": "https://doi.org/10.5281/zenodo.22653966",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7211939094",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Southern Ocean",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «preprint» (sin revisión por pares o no es artículo).",
+      "titulo": "High-latitude occurrence of Phoebetria palpebrata in the Weddell Sea: new distribution limits and ecological implications",
+      "autores": [
+        "Maria Lourdes Albertus",
+        "Agostina Sanda Vitale",
+        "Facundo Alvarez"
+      ],
+      "revista": "Research Square",
+      "anio": 2026,
+      "fecha": "2026-08-24",
+      "tipo": "preprint",
+      "doi": "10.21203/rs.3.rs-10397830/v1",
+      "url": "https://doi.org/10.21203/rs.3.rs-10397830/v1",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7204151382",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Weddell",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «dataset» (sin revisión por pares o no es artículo).",
+      "titulo": "Data from: Contemporary distribution of non-native coho salmon in South America",
+      "autores": [
+        "César Bugueño",
+        "Jospeh A. Langan",
+        "J. Andrés Olivos",
+        "Javier Ernesto Ciancio",
+        "Selim S. Musleh",
+        "Mauricio Cañas",
+        "Graciela Fabiano",
+        "Santiago Silveira",
+        "Martín Laporta",
+        "Tamara Contador",
+        "Bruno Ruiz",
+        "Carolina Araya",
+        "José Manuel Yañez",
+        "Guillermo Figueroa‐Muñoz",
+        "Jorge González",
+        "Cristián Correa",
+        "Maryse Boisjoly",
+        "Evelyn Habit",
+        "Cecilia Yanina Di Prinzio",
+        "Konrad Górski",
+        "Billy Ernst",
+        "Shaw Nozaki Lacy",
+        "Marianela Veyñ",
+        "Tomás Chalde",
+        "Cristian B. Canales‐Aguirre",
+        "Jenna Travers",
+        "Nick Bonner",
+        "Paul Brickle",
+        "Michael Harte",
+        "Iván Arismendi",
+        "Chris Harrod",
+        "Daniel Gomez‐Uchida"
+      ],
+      "revista": "DRYAD",
+      "anio": 2026,
+      "fecha": "2026-08-21",
+      "tipo": "dataset",
+      "doi": "10.5061/dryad.jq2bvq8sc",
+      "url": "https://doi.org/10.5061/dryad.jq2bvq8sc",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7212019839",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Falkland",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «preprint» (sin revisión por pares o no es artículo).",
+      "titulo": "Moisture-Driven Turbulence during AntarcticMoisture-Intrusion Regimes: Evidence fromRadiosondes over the Antarctic Peninsula",
+      "autores": [
+        "Paola Rodriguez Imazio",
+        "Pablo D. Mininni",
+        "Alejandro Aníbal Godoy",
+        "Yanina García Skabar",
+        "Eugenia Maria Garbarini",
+        "Fernando Nollas",
+        "Adriana Maria Gulisano",
+        "Vito Vitale"
+      ],
+      "revista": "Research Square",
+      "anio": 2026,
+      "fecha": "2026-07-15",
+      "tipo": "preprint",
+      "doi": "10.21203/rs.3.rs-10294429/v1",
+      "url": "https://doi.org/10.21203/rs.3.rs-10294429/v1",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7168414116",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «other» (sin revisión por pares o no es artículo).",
+      "titulo": "How clean is clean enough? Current knowledge from clean-up to restoration in Antarctic soils",
+      "autores": [
+        "Lucas M. Martínez Álvarez",
+        "Catalina Basile Dazzi",
+        "Lucas A. M. Ruberto"
+      ],
+      "revista": "biodiversity.aq",
+      "anio": 2026,
+      "fecha": "2026-07-14",
+      "tipo": "other",
+      "doi": "10.48361/qgfs-p513",
+      "url": "https://doi.org/10.48361/qgfs-p513",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7171893987",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "estado": "pendiente",
+      "motivo": "Tipo «preprint» (sin revisión por pares o no es artículo).",
+      "titulo": "KRILLBASE-larvae: a database of abundance of eggs and larval stages of Euphausia superba in the Southern Ocean spanning 1926–2024",
+      "autores": [
+        "Angus Atkinson",
+        "Evgeny A. Pakhomov",
+        "Simeon L. Hill",
+        "Guang Yang",
+        "Emilce Rombolá",
+        "Peter Ward",
+        "Christian Reiss",
+        "Katrin Schmidt",
+        "Valentina V. Kasyan",
+        "Geraint Andrew Tarling",
+        "Cecilia M. Liszka",
+        "Emma L. Cavan",
+        "Petra ten Hoopen"
+      ],
+      "revista": "Earth System Science Data Discussions",
+      "anio": 2026,
+      "fecha": "2026-07-09",
+      "tipo": "preprint",
+      "doi": "10.5194/essd-2026-450",
+      "url": "https://doi.org/10.5194/essd-2026-450",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7167839754",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Southern Ocean",
+      "detectadaEl": "2026-11-23"
     }
   ]
 }

@@ -25,10 +25,10 @@ const opcion = (nombre, porDefecto) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : porDefecto;
 };
 const SECO = args.includes('--seco');
-const DIAS_NOTICIAS = Number(opcion('dias', 45));
-const DIAS_PAPERS = Number(opcion('dias-papers', 45));
-const MAX_NOTAS = 20; // notas guardadas; la página muestra 8, con un máximo de 3 por organismo (contenido.ts)
-const MAX_PAPERS = 10; // papers automáticos visibles en /investigaciones/
+const DIAS_NOTICIAS = Number(opcion('dias', 120));
+const DIAS_PAPERS = Number(opcion('dias-papers', 120));
+const MAX_NOTAS = 20; // notas guardadas; la página muestra 12, con un máximo de 4 por organismo (contenido.ts)
+const MAX_PAPERS = 20; // papers automáticos visibles en /investigaciones/
 const MAX_EXTRACTO = 280;
 const HOY = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' }); // AAAA-MM-DD, hora argentina
 const desde = (dias) => new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10);
@@ -58,7 +58,7 @@ const FUENTES = [
   { clave: 'dna', organismo: 'Cancillería Argentina', idioma: 'es', metodo: 'HTML (noticias de Cancillería, de la que depende la DNA; sin RSS de noticias)', url: 'https://www.cancilleria.gob.ar/es/actualidad/noticias', filtro: ANTARTIDA, texto: null, foto: null, leer: leerCancilleria },
   // NASA: «generally not subject to copyright», uso educativo e informativo con crédito; las imágenes de terceros
   // llevan © y no se usan. Solo Earth Observatory, cuyas imágenes llevan «NASA Earth Observatory image by …».
-  { clave: 'nasa', organismo: 'NASA Earth Observatory', idioma: 'en', metodo: 'API WordPress de science.nasa.gov (búsqueda «antarctica»)', url: 'https://science.nasa.gov/wp-json/wp/v2/posts?search=antarctica&orderby=date&order=desc&per_page=20&_fields=date,link,title,excerpt', filtro: ANTARTIDA,
+  { clave: 'nasa', organismo: 'NASA Earth Observatory', idioma: 'en', metodo: 'API WordPress de science.nasa.gov (búsqueda «antarctica»)', url: 'https://science.nasa.gov/wp-json/wp/v2/posts?search=antarctica&orderby=date&order=desc&per_page=50&_fields=date,link,title,excerpt', filtro: ANTARTIDA,
     texto: NASA_USO, foto: { ...NASA_USO, pie: /NASA Earth Observatory (?:images?|maps?|animations?|data visualizations?) by/, excluir: /©|&copy;|copyright/i, credito: (html) => {
         const autor = html.match(/NASA Earth Observatory (?:images?|maps?|animations?|data visualizations?) by ([^,.<]+)/)?.[1];
         return autor ? `NASA Earth Observatory / ${texto(autor)}` : 'NASA Earth Observatory';
@@ -155,12 +155,28 @@ async function leerConicet(f) {
   }));
 }
 
+// La Armada publica muchas notas no antárticas: cada página del listado cubre ~2 semanas, así que se leen 4 páginas
+// (?page=0..3, unos 3 meses) respetando el Crawl-delay de 10 s. Se corta antes si una página ya es más vieja que la ventana.
+const PAGINAS_ARMADA = 4;
 async function leerArmada(f) {
-  const html = await pedir(f.url);
   const re = /<a href="(\/noticias\/[^"]+)" class="panel panel-default">(?:<div style="background-image:url\([^)]+\);"[^>]*><\/div>)?\s*<div class="panel-body">\s*<time datetime='(\d{4}-\d{2}-\d{2})[^']*'>[^<]*<\/time>\s*<h3>([\s\S]*?)<\/h3>\s*(?:<p class="text-muted">([\s\S]*?)<\/p>\s*<\/div>)?/g;
-  return [...html.matchAll(re)].map(([, url, fecha, titulo, extracto = '']) => ({
-    titulo: texto(titulo), url: absoluta(url, f.url), fecha, extracto: texto(extracto),
-  }));
+  const notas = [];
+  for (let pagina = 0; pagina < PAGINAS_ARMADA; pagina++) {
+    let html;
+    try {
+      html = await pedir(pagina ? `${f.url}?page=${pagina}` : f.url);
+    } catch (e) {
+      if (!pagina) throw e; // sin la primera página no hay nada; las siguientes son un extra
+      console.log(`::notice title=Armada Argentina::Página ${pagina} sin respuesta (${e.message}); se usan las anteriores.`);
+      break;
+    }
+    const lote = [...html.matchAll(re)].map(([, url, fecha, titulo, extracto = '']) => ({
+      titulo: texto(titulo), url: absoluta(url, f.url), fecha, extracto: texto(extracto),
+    }));
+    notas.push(...lote);
+    if (!lote.length || lote.every((n) => n.fecha < desde(DIAS_NOTICIAS))) break;
+  }
+  return notas;
 }
 
 async function leerNsidc(f) {
@@ -215,7 +231,9 @@ async function guardarFoto(url, id) {
   const espera = (ultimoPedido.get(host) ?? 0) + (ESPERA_HOST[host] ?? 1_000) - Date.now();
   if (espera > 0) await new Promise((r) => setTimeout(r, espera));
   ultimoPedido.set(host, Date.now());
-  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30_000) });
+  const bajar = () => fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) });
+  // Un reintento ante cortes de red (argentina.gob.ar a veces corta la conexión de Node en la primera descarga).
+  const res = await bajar().catch(async () => { await new Promise((r) => setTimeout(r, 15_000)); return bajar(); });
   if (!res.ok) throw new Error(`HTTP ${res.status} al bajar la foto`);
   const imagen = sharp(Buffer.from(await res.arrayBuffer())).rotate();
   const { width = 0, height = 0 } = await imagen.metadata();
@@ -365,7 +383,9 @@ let nuevosAuto = [];
 let nuevosRevision = [];
 try {
   const r = await buscarPapers();
-  const nuevos = r.pertinentes.filter((p) => !doisConocidos.has(p.doi) && p.fecha >= pisoPapers);
+  // Con la lista llena, «>» y no «>=»: un empate con el último guardado quedaría afuera por el tope y se volvería a anotar cada día.
+  const papersLlenos = automaticasPrevias.papers.length >= MAX_PAPERS;
+  const nuevos = r.pertinentes.filter((p) => !doisConocidos.has(p.doi) && (papersLlenos ? p.fecha > pisoPapers : p.fecha >= pisoPapers));
   for (const p of nuevos) {
     if (TIPOS_PUBLICABLES.has(p.tipo) && p.revista) nuevosAuto.push({ ...p, detectadaEl: HOY });
     else nuevosRevision.push({ estado: 'pendiente', motivo: p.revista ? `Tipo «${p.tipo}» (sin revisión por pares o no es artículo).` : 'Sin revista identificada en OpenAlex.', ...p, detectadaEl: HOY });

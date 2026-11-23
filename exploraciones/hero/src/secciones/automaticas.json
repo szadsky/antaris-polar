@@ -1,6 +1,6 @@
 {
   "aviso": "Generado por scripts/actualizar-noticias.mjs. No editar a mano: para destacar una nota, pasarla a noticias.json (ver NOTICIAS.md).",
-  "actualizadoEl": "2026-11-22",
+  "actualizadoEl": "2026-11-23",
   "notas": [
     {
       "id": "armada-el-rompehielos-ara-almirante-irizar-se-alista-para",
@@ -141,6 +141,29 @@
       "detectadaEl": "2026-11-22"
     },
     {
+      "id": "armada-importante-avance-en-la-construccion-de-la-base",
+      "titulo": "Importante avance en la construcción de la Base Antártica Conjunta Petrel",
+      "organismo": "Armada Argentina",
+      "fecha": "2026-10-16",
+      "idioma": "es",
+      "url": "https://www.argentina.gob.ar/noticias/importante-avance-en-la-construccion-de-la-base-antartica-conjunta-petrel",
+      "extracto": "El Ministerio de Defensa, junto con el Estado Mayor Conjunto de las Fuerzas Armadas, firmó un acuerdo con TANDANOR para avanzar en la puesta en servicio de los módulos habitacionales 1 y 2 de…",
+      "licenciaTexto": {
+        "nombre": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/armada-importante-avance-en-la-construccion-de-la-base.webp",
+        "original": "https://www.argentina.gob.ar/sites/default/files/2026/10/gacet_petrel_oct_portada.jpg",
+        "credito": "Armada Argentina",
+        "licencia": "CC BY 4.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "permisoUrl": "https://www.argentina.gob.ar/terminos-y-condiciones",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-23"
+    },
+    {
       "id": "conicet-el-conicet-participo-de-la-37-reunion-de",
       "titulo": "El CONICET participó de la 37° Reunión de Administradores de Programas Antárticos Latinoamericanos – RAPAL",
       "organismo": "CONICET",
@@ -191,6 +214,29 @@
         "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
       },
       "detectadaEl": "2026-11-22"
+    },
+    {
+      "id": "nasa-a-changing-world-for-emperor-penguins",
+      "titulo": "A Changing World for Emperor Penguins",
+      "organismo": "NASA Earth Observatory",
+      "fecha": "2026-08-26",
+      "idioma": "en",
+      "url": "https://science.nasa.gov/earth/earth-observatory/a-changing-world-for-emperor-penguins/",
+      "extracto": "Experts are analyzing decades of images from Landsat satellites for clues about how the iconic birds have responded to sea ice disruptions in the past.",
+      "licenciaTexto": {
+        "nombre": "uso con crédito",
+        "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/nasa-a-changing-world-for-emperor-penguins.webp",
+        "original": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/iotd/2026/a-changing-world-for-emperor-penguins/sanaepenguin_oli2_20230104_th.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "credito": "NASA Earth Observatory / Michala Garrison",
+        "licencia": "uso con crédito",
+        "licenciaUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "permisoUrl": "https://science.nasa.gov/earth/earth-observatory/a-changing-world-for-emperor-penguins/",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-23"
     }
   ],
   "papers": [
@@ -422,6 +468,237 @@
       ],
       "pertinencia": "Tierra del Fuego",
       "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "Low mate and nest fidelity in a declining population of Antarctic Shags at Harmony Point, South Shetland Islands, Antarctica",
+      "autores": [
+        "Agustín Sánchez Rey",
+        "Mariana A. Juáres",
+        "Ricardo Casaux"
+      ],
+      "revista": "Ibis",
+      "anio": 2026,
+      "fecha": "2026-10-01",
+      "tipo": "article",
+      "doi": "10.1111/ibi.70136",
+      "url": "https://doi.org/10.1111/ibi.70136",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7215038786",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Population recovery of an Antarctic Shag colony in the South Shetland Islands, Antarctica",
+      "autores": [
+        "Agustín Sánchez Rey",
+        "Mauro G. Rozas Sia",
+        "Evangelina V. Viotto",
+        "Vanesa Telleria",
+        "Mariana A. Juáres",
+        "Ricardo Casaux"
+      ],
+      "revista": "Marine Biology",
+      "anio": 2026,
+      "fecha": "2026-10-01",
+      "tipo": "article",
+      "doi": "10.1007/s00227-026-04948-w",
+      "url": "https://doi.org/10.1007/s00227-026-04948-w",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7220436964",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Early Microbial Colonization and Surface Oxidation of Plastics in Antarctic Coastal Waters: A Time-Series Study",
+      "autores": [
+        "N. R. Bernard",
+        "João Paulo de Sá Felizardo",
+        "Nazima Habibi",
+        "Agostina Cammarata",
+        "Saif Uddin",
+        "Walter P. Mac Cormack",
+        "Carlos  Manuel Alonso-Hernandez",
+        "Marc Métian",
+        "Lucas A. M. Ruberto"
+      ],
+      "revista": "Microplastics",
+      "anio": 2026,
+      "fecha": "2026-09-29",
+      "tipo": "article",
+      "doi": "10.3390/microplastics5040192",
+      "url": "https://doi.org/10.3390/microplastics5040192",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7214739229",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Experimental evidence of microplastic ingestion and short-term feeding responses in the Antarctic copepod Calanus propinquus",
+      "autores": [
+        "Julieta Carolina Antacli",
+        "Rosana P. Di Mauro",
+        "J. Antoni",
+        "S. Morales",
+        "Ricardo Sahade",
+        "Reinhard Saborowski",
+        "Špela Korez",
+        "Gastón Alurralde",
+        "Irene Ruth Schloss"
+      ],
+      "revista": "Regional Studies in Marine Science",
+      "anio": 2026,
+      "fecha": "2026-09-24",
+      "tipo": "article",
+      "doi": "10.1016/j.rsma.2026.105490",
+      "url": "https://doi.org/10.1016/j.rsma.2026.105490",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7214220996",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Home Sweet Home? Habitat Occupancy of the Fuegian Sprat Sprattus fuegensis in a Sub‐Antarctic Marine Protected Area and Surrounding Environments",
+      "autores": [
+        "Mariano J. Diez",
+        "Ariel G. Cabreira",
+        "Guadalupe Cascallares",
+        "Gustavo L Alvarez Colombo",
+        "Gustavo Alejandro Lovrich"
+      ],
+      "revista": "Fisheries Oceanography",
+      "anio": 2026,
+      "fecha": "2026-09-22",
+      "tipo": "article",
+      "doi": "10.1111/fog.70080",
+      "url": "https://doi.org/10.1111/fog.70080",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7213982635",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Fuegian",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Long-term population trends of gentoo penguins in relation to environmental factors at Esperanza/Hope Bay, Antarctic Peninsula",
+      "autores": [
+        "Agustín Sánchez Rey",
+        "Anahí M. Silvestro",
+        "Mauro G. Rozas Sia",
+        "Alfredo J. Costa",
+        "Ricardo Casaux",
+        "M. Mercedes Santos",
+        "Marcela Libertelli",
+        "Mariana A. Juáres"
+      ],
+      "revista": "Polar Biology",
+      "anio": 2026,
+      "fecha": "2026-09-21",
+      "tipo": "article",
+      "doi": "10.1007/s00300-026-03551-5",
+      "url": "https://doi.org/10.1007/s00300-026-03551-5",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7213957231",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Satellite telemetry suggests significant regional variation in post-fledging survival of Adélie penguins",
+      "autores": [
+        "Teruaki KITAGAWA",
+        "Nobuo Kokubun",
+        "Toshitaka Imaki",
+        "Jefferson T. Hinke",
+        "M. Mercedes Santos",
+        "Mariana A. Juáres",
+        "Akinori Takahashi"
+      ],
+      "revista": "Royal Society Open Science",
+      "anio": 2026,
+      "fecha": "2026-09-16",
+      "tipo": "article",
+      "doi": "10.1098/rsos.260524",
+      "url": "https://doi.org/10.1098/rsos.260524",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7213307943",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Wildfire and timber harvesting drive long-term modifications in soil properties of Southern Patagonian Nothofagus forests",
+      "autores": [
+        "Guillermo José Martínez Pastur",
+        "Jimena Elizabeth Chaves",
+        "Ayelén Farías",
+        "Benjamín Roberts",
+        "María Vanessa Lencinas",
+        "Julián Rodríguez‐Souilla"
+      ],
+      "revista": "Frontiers in Forests and Global Change",
+      "anio": 2026,
+      "fecha": "2026-09-15",
+      "tipo": "article",
+      "doi": "10.3389/ffgc.2026.1945424",
+      "url": "https://doi.org/10.3389/ffgc.2026.1945424",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7213236821",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Evolutionary legacy and thermal sensitivity: a comparative study of aerobic scope in two sub-Antarctic notothenioids",
+      "autores": [
+        "Eloísa Giménez",
+        "Fabián Alberto Vanella",
+        "Daniel Ramón Aureliano",
+        "María Eugenia Lattuca"
+      ],
+      "revista": "Marine Environmental Research",
+      "anio": 2026,
+      "fecha": "2026-09-15",
+      "tipo": "article",
+      "doi": "10.1016/j.marenvres.2026.108407",
+      "url": "https://doi.org/10.1016/j.marenvres.2026.108407",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7213286598",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "sub-Antarc",
+      "detectadaEl": "2026-11-23"
+    },
+    {
+      "titulo": "Social attitude toward exotic salmonids aquaculture in the Beagle Channel, Argentina: Productive opportunity and/or conservation concerns?",
+      "autores": [
+        "Facundo Manuel Llompart",
+        "Javier Hernán Rojo",
+        "Silvina Alejandra Romano",
+        "Tomás Chalde"
+      ],
+      "revista": "Cambridge Prisms Coastal Futures",
+      "anio": 2026,
+      "fecha": "2026-09-09",
+      "tipo": "article",
+      "doi": "10.1017/cft.2026.10045",
+      "url": "https://doi.org/10.1017/cft.2026.10045",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7212030182",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Beagle Channel",
+      "detectadaEl": "2026-11-23"
     }
   ]
 }
