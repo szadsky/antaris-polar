@@ -16,7 +16,8 @@ import { createTerrain, loadMasks } from './terrain';
 import { createPenguin } from './penguin';
 import { createGrass } from './grass';
 import { createFrost } from './frost';
-import { createTextoEscena } from './texto-escena';
+import { createTextoEscena, pintarGradienteCss } from './texto-escena';
+import { activarScrollSuave } from './scroll-suave';
 import { loadTerrainTextures } from './snow/terrain-textures';
 
 /**
@@ -49,9 +50,15 @@ function webglAvailable() {
   try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; }
 }
 
+// Scroll con peso (src/scroll-suave.ts): también sin WebGL, para toda la página.
+activarScrollSuave();
+
 async function start() {
   if (!webglAvailable()) { hero.dataset.state = 'estatico'; statusEl && (statusEl.textContent = 'Vista estática: este navegador no tiene WebGL 2.'); return; }
   const t0 = performance.now();
+  // Mientras carga, el hero es solo el color de fondo (style.css). Si la escena tarda demasiado (red lenta), se muestra
+  // la imagen fija para no dejar el hero vacío; cuando la escena llega, entra igual con la escarcha.
+  setTimeout(() => { if (hero.dataset.state === 'cargando') hero.dataset.state = 'estatico'; }, 6000);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   const fixedDpr = Number(params.get('dpr'));
   let dpr = fixedDpr || Math.min(devicePixelRatio, coarse ? 1.5 : 1.75);
@@ -172,14 +179,41 @@ async function start() {
   };
   leerColorSeccion();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', leerColorSeccion);
+  // Contenedor difuso del hero (pedido del usuario: sin recuadro CSS, pegado a la ventana): la escarcha dibuja un borde
+  // que se funde en el fondo, con esquinas redondeadas, y es el primer paso de la transición.
+  frost.setBorde(24, 30); // radio de las esquinas y ancho de la franja difusa, en px CSS
   // Título y bajada quedan bajo la escarcha: durante la transición se dibujan dentro del cuadro WebGL (src/texto-escena.ts)
   // y el HTML queda transparente, así el efecto los tapa como a la escena en vez de flotar sobre el color de la sección.
   // El resto (botón, coordenadas, nota) y los velos se apagan cuando el frente llega a la esquina más expuesta de su texto.
   // (El título va dentro de .hero-center: el selector no puede ser `.hero-copy > h1`, que lo dejaba afuera.)
   const copyEls = [...hero.querySelectorAll<HTMLElement>('.hero-copy h1, .hero-lead, .hero-coords, .hero-explore, .hero-note')];
   const enEscena = copyEls.filter((el) => el.matches('.hero-copy h1, .hero-lead'));
-  const textoEscena = createTextoEscena(renderer, canvas, enEscena);
+  // Los velos oscuros (.hero::before / ::after en style.css) van en la misma capa, debajo de los textos: en HTML el velo
+  // está entre la escena y el texto, y si quedara encima de la copia la oscurecería al empezar el scroll. Se leen del CSS
+  // calculado (no se copian a mano): una copia vieja dibujaba el velo en otro lugar y la «estela» saltaba al scrollear.
+  const velos = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+    for (const pseudo of ['::before', '::after']) {
+      const valor = getComputedStyle(hero, pseudo).backgroundImage;
+      if (!pintarGradienteCss(ctx, valor, w, h)) console.warn(`Velo ${pseudo} del hero no reconocido para la transición:`, valor);
+    }
+  };
+  const textoEscena = createTextoEscena(renderer, canvas, enEscena, velos);
   const EN_TRANSICION = 0.0005;
+  // Borde del hero en reposo: un poco de escarcha ya en los bordes (pedido del usuario: que el recuadro no se vea tan
+  // sólido). La transición arranca desde ahí y sigue el mismo efecto. Solo cambia lo que ve el shader: los textos, los
+  // velos y el cambio a la copia WebGL siguen usando el progreso real del scroll (frostCur).
+  const ESCARCHA_REPOSO = 0.03;
+  const escarchaVisible = (p: number) => ESCARCHA_REPOSO + p * (1 - ESCARCHA_REPOSO);
+  // Entrada: al cargar, el hero arranca cubierto por la escarcha y se despeja hasta el reposo, como el scroll al revés.
+  // Así la carga es la misma animación (un solo borde, sin reemplazos). Con el scroll ya avanzado manda el scroll.
+  const ENTRADA_S = 1.6;
+  let entradaDesde = -1; // performance.now() del inicio; −1 = todavía no empezó
+  const entrada = () => {
+    if (still()) return 0;
+    if (entradaDesde < 0) return 1;
+    const k = Math.min(1, Math.max(0, (performance.now() - entradaDesde) / 1000 / ENTRADA_S));
+    return 1 - k * k * (3 - 2 * k);
+  };
   let copyReach: number[] = [];
   const superS = (x: number, y: number) => Math.pow(Math.abs(x) ** 6 + Math.abs(y) ** 6, 1 / 6);
   const measureCopy = () => {
@@ -209,17 +243,16 @@ async function start() {
     copyEls.forEach((el, i) => {
       el.style.opacity = enEscena.includes(el) ? (p > EN_TRANSICION ? '0' : '') : String(op[i] ?? 1);
     });
-    // El velo del título es más ancho que el título: se apaga antes, para no ensuciar de gris lo ya cubierto.
-    hero.style.setProperty('--velo-titulo', String(Math.min(op[0] ?? 1, 1 - sm(0.06, 0.28, p))));
-    hero.style.setProperty('--velo-pie', String(Math.min(op[1] ?? 1, op[2] ?? 1)));
+    // Los velos los dibuja WebGL siempre (texto-escena.ts, bajo la escarcha); los CSS se apagan con .hero[data-state=listo].
   };
 
   // ── Bucle ──────────────────────────────────────────────────────────────────────────────────────────────
   const clock = new THREE.Clock();
   const frames: number[] = [];
-  let visible = true, last = performance.now(), firstFrame = true, sinceAdapt = 0;
+  let visible = true, last = performance.now(), firstFrame = true, sinceAdapt = 0, cuadrosDibujados = 0;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
   const tmp = new THREE.Vector3();
+
   /** Cámara desde el desplazamiento suavizado (current: −1…1 por eje) y el scroll (0…1). */
   const applyCamera = () => {
     camera.position.set(basePos.x + current.x * MOVE.x, basePos.y - current.y * MOVE.y + scrollCur * MOVE.scroll, basePos.z);
@@ -256,14 +289,20 @@ async function start() {
     if (!still()) { penguin.update(dt); water.time(t); }
     else if (firstFrame) { penguin.update(0); }
     renderer.render(scene, camera);
-    // En transición, título y bajada entran al cuadro antes de la escarcha, que los tapa junto con la escena.
-    if (frostCur > EN_TRANSICION) textoEscena.render();
-    // Máscara de transición sobre el cuadro (nada con progreso 0). Con «reducir movimiento» sigue al scroll, quieta.
-    frost.render(frostCur, still() ? 0 : t);
-    fadeCopy(frostCur);
-    if (firstFrame) {
-      firstFrame = false;
+    // Progreso que se ve: el del scroll o, al cargar, el de la entrada (el mayor de los dos).
+    const pVista = Math.max(frostCur, entrada());
+    // Velos siempre; en transición también título y bajada. Todo antes de la escarcha, que los tapa con la escena.
+    textoEscena.render(pVista > EN_TRANSICION);
+    // Máscara de transición sobre el cuadro (en reposo, solo el borde). Con «reducir movimiento» sigue al scroll, quieta.
+    frost.render(escarchaVisible(pVista), still() ? 0 : t);
+    fadeCopy(pVista);
+    if (firstFrame) firstFrame = false;
+    // «listo» (el canvas aparece sobre el color de fondo) recién con varios cuadros completos ya presentados. Los primeros
+    // cuadros son la escarcha completa, igual al fondo: el canvas entra sin que se note, y después de su fundido (0,6 s)
+    // la escarcha se despeja.
+    if (++cuadrosDibujados === 3) {
       hero.dataset.state = 'listo';
+      entradaDesde = performance.now() + 600;
       const ms = Math.round(performance.now() - t0);
       (window as unknown as { __hero: unknown }).__hero = { readyMs: ms };
       statusEl && (statusEl.textContent = '');
@@ -314,7 +353,7 @@ async function start() {
     // Fija el progreso y dibuja un cuadro en el momento (sirve aunque la pestaña esté oculta y el bucle en pausa).
     __heroFrost: (p: number | null) => {
       frostFijo = p; onScroll(); frostCur = frostT; scrollCur = scrollT;
-      applyCamera(); renderer.render(scene, camera); if (frostCur > EN_TRANSICION) textoEscena.render(); frost.render(frostCur, 0); fadeCopy(frostCur);
+      applyCamera(); renderer.render(scene, camera); textoEscena.render(frostCur > EN_TRANSICION); frost.render(escarchaVisible(frostCur), 0); fadeCopy(frostCur);
     },
     __heroPose: (x: number, y: number, scroll = 0) => { current.set(x, y); scrollCur = scroll; applyCamera(); renderer.render(scene, camera); },
     __heroCapture: (nombre: string) => { penguin.update(0); renderer.render(scene, camera); const png = canvas.toDataURL('image/png'); return fetch('/__captura?nombre=' + encodeURIComponent(nombre), { method: 'POST', body: png }).then((r) => r.text()); },

@@ -17,6 +17,8 @@ export interface Frost {
   render(progress: number, time: number): void;
   /** Color final de la máscara, en sRGB 0…1 (el fondo de la sección siguiente). */
   setColor(r: number, g: number, b: number): void;
+  /** Contorno del recuadro (radio de las esquinas) y ancho de la franja difusa del borde, en píxeles CSS. */
+  setBorde(radio: number, fundido: number): void;
   /** Distancia normalizada del frente sin ruido (1 = bordes, 0 = centro): para apagar los textos que va cubriendo. */
   edgeAt(progress: number): number;
   dispose(): void;
@@ -37,6 +39,7 @@ const fragmentShader = /* glsl */ `
   uniform vec2 uRes;
   uniform vec3 uBg;
   uniform float uP, uTime;
+  uniform float uRadio, uFundido; // borde del recuadro del hero, en píxeles del buffer
   varying vec2 vUv;
 
   const vec3 FROST = vec3(0.90, 0.945, 0.97); // tinte frío de la franja (sRGB)
@@ -60,20 +63,33 @@ const fragmentShader = /* glsl */ `
     float wob = fbm(qa * 1.3 + vec2(uTime * 0.05, -uTime * 0.04)) - 0.5;
     float edge = 1.0 - reach + wob * 0.32 * amp;
     float d = s - edge;                                  // > 0: adentro de la máscara
-    if (d < -0.02) { gl_FragColor = vec4(0.0); return; } // todavía sin tocar
 
-    float m = smoothstep(-0.02, ${FEATHER.toFixed(2)}, d); // 0 → imagen, 1 → color de la sección
+    // Borde del recuadro (esquinas redondeadas del CSS): la escarcha llega siempre al color final justo en el contorno,
+    // así el recorte del navegador no se ve como una línea. Antes del contorno, una franja ancha y difusa con el mismo
+    // ruido del frente: en reposo es un cuadro más de la animación, no un borde aparte.
+    vec2 px = uv * uRes;
+    vec2 qb = abs(px - 0.5 * uRes) - (0.5 * uRes - uRadio);
+    float adentro = -(length(max(qb, 0.0)) + min(max(qb.x, qb.y), 0.0) - uRadio); // px hacia adentro del contorno
+    float borde = 1.0 - smoothstep(0.0, uFundido, adentro + wob * uFundido * 0.6);
+
+    if (d < -0.02 && borde <= 0.0) { gl_FragColor = vec4(0.0); return; } // todavía sin tocar
+
+    float m = max(smoothstep(-0.02, ${FEATHER.toFixed(2)}, d), borde); // 0 → imagen, 1 → color de la sección
     if (m > 0.995) { gl_FragColor = vec4(uBg, 1.0); return; }
 
-    // Franja de transición: imagen esmerilada (desenfoque leve) con un tinte frío que se funde en el color final.
-    float rad = mix(1.5, 9.0, m) / uRes.y;
+    // Franja de transición: imagen esmerilada (desenfoque difuso, como un sueño) con un tinte frío que se funde en el
+    // color final. La espiral de muestras gira distinto en cada píxel (ruido de gradiente intercalado): con una espiral
+    // fija, cada muestra dejaba una copia corrida de las letras y el texto se veía «roto» al pasar la franja; así el
+    // error se vuelve un grano fino, como vidrio esmerilado.
+    float rad = mix(1.5, 11.0, m) / uRes.y;
+    float giro = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 acc = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 16; i++) {
       float fi = float(i);
-      float a = fi * 2.39996, rr = sqrt((fi + 0.5) / 8.0);
+      float a = fi * 2.39996 + giro, rr = sqrt((fi + 0.5) / 16.0);
       acc += texture2D(tScene, uv + vec2(cos(a) / asp, sin(a)) * rr * rad).rgb;
     }
-    vec3 img = acc / 8.0;
+    vec3 img = acc / 16.0;
     float band = smoothstep(0.0, 0.35, m) * (1.0 - smoothstep(0.55, 1.0, m)); // escarcha solo en la franja
     vec3 col = mix(img, uBg, 0.35 * band);
     col = mix(col, uBg, smoothstep(0.25, 1.0, m));
@@ -89,6 +105,8 @@ export function createFrost(renderer: THREE.WebGLRenderer): Frost {
     uBg: { value: new THREE.Vector3(0.957, 0.969, 0.984) }, // #f4f7fb hasta que se lea el de la página
     uP: { value: 0 },
     uTime: { value: 0 },
+    uRadio: { value: 0 },
+    uFundido: { value: 1 },
   };
   const material = new THREE.ShaderMaterial({
     uniforms, vertexShader, fragmentShader,
@@ -103,10 +121,12 @@ export function createFrost(renderer: THREE.WebGLRenderer): Frost {
   scene.add(tri);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const size = new THREE.Vector2();
+  const bordeCss = { radio: 0, fundido: 0 };
 
   return {
     edgeAt: (p) => 1 - p * REACH,
     setColor: (r, g, b) => { uniforms.uBg.value.set(r, g, b); },
+    setBorde: (radio, fundido) => { bordeCss.radio = radio; bordeCss.fundido = fundido; },
     render(progress, time) {
       if (progress <= 0.0005) return;
       renderer.getDrawingBufferSize(size);
@@ -118,6 +138,10 @@ export function createFrost(renderer: THREE.WebGLRenderer): Frost {
         uniforms.uRes.value.copy(size);
       }
       renderer.copyFramebufferToTexture(tex);
+      // En píxeles del buffer: la calidad adaptativa cambia la resolución interna sin avisar.
+      const pr = renderer.getPixelRatio();
+      uniforms.uRadio.value = bordeCss.radio * pr;
+      uniforms.uFundido.value = Math.max(1, bordeCss.fundido * pr);
       uniforms.uP.value = progress;
       uniforms.uTime.value = time;
       const autoClear = renderer.autoClear;

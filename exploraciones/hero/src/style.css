@@ -198,6 +198,26 @@ a { color: inherit; }
 }
 @media (prefers-reduced-motion:reduce) { .site-nav-bar.home-nav .site-nav__brand { transition:none; } }
 
+/* Grilla: el widget del clima se alinea con la marca de la barra, a la misma distancia del borde izquierdo y del de
+   abajo. --sitio-margen es el padding lateral de .site-nav-bar (compartido/navbar/navbar.css): si cambia allá, acá
+   también. El hero va a sangre: su borde difuso lo dibuja la escarcha (src/frost.ts), no el CSS. */
+.hero { --sitio-margen: max(clamp(16px, 3.33vw, 64px), env(safe-area-inset-left)); }
+/* El hero nunca queda pegado a la ventana: siempre tiene el borde difuso, y hay un solo efecto a la vez.
+   - Con WebGL: mientras carga, el hero es solo el color de fondo (como la escarcha completa). Al estar listo, la misma
+     escarcha se despeja hasta el reposo (main.ts, «entrada»): la carga es la animación del scroll al revés. Los velos y
+     el borde los dibuja WebGL (texto-escena.ts y frost.ts), así que los CSS no se muestran.
+   - Sin WebGL (data-state="estatico"): imagen fija con velos CSS y un borde difuso equivalente en CSS.
+   (Antes se reemplazaban un borde CSS y el de WebGL al cargar, y en el cambio se veían esquinas en punta.) */
+.hero:not([data-state="estatico"]) { background: var(--paper); }
+.hero:not([data-state="estatico"]) .hero-still { visibility: hidden; } /* con WebGL no se ve nunca */
+.hero[data-state="cargando"] .hero-copy { opacity: 0; }
+.hero:not([data-state="estatico"])::before, .hero:not([data-state="estatico"])::after { opacity: 0; }
+.hero[data-state="estatico"] .hero-copy::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 24px;
+  box-shadow: inset 0 0 28px 12px var(--paper), 0 0 0 64px var(--paper);
+}
+.hero .hero-weather { left: var(--sitio-margen); bottom: max(var(--sitio-margen), env(safe-area-inset-bottom)); }
+
 .islas-marco.expandida.touch-layout {height:calc(100dvh - 180px - env(safe-area-inset-bottom));}
 .islas-marco.touch-layout .islas-ayuda,.islas-marco.touch-layout .islas-station {display:none!important;}
 .islas-mobile-controls .touch-stick * {pointer-events:none;}

@@ -81,6 +81,33 @@ function waterGeometry() {
 
 export interface WaterRows { primera: number; filas: [number, number, number][] }
 
+/**
+ * Agua viva (pedido del usuario: turbulencia general, muy sutil, no toques puntuales). Oleaje como el de una brisa leve:
+ * una suma de trenes de ondas de distintas longitudes (de 26 m a 1,5 m) y direcciones parecidas. Cada uno viaja a su
+ * velocidad física de aguas profundas (ω = √(g·k): las largas, más rápido) y con una fase propia, así la suma nunca se
+ * repite a la vista. Encima, zonas lentas de más y menos agitación (como las ráfagas que rizan el agua por parches):
+ * es lo que hace que el agua real no se vea como un patrón.
+ * Se calcula sobre el agua del mundo (perspectiva: lejos las ondas se achatan y se achican) y cada tren se apaga donde en
+ * pantalla quedaría más fino que ~2 px (sin titileo). A ras del agua casi no se ve la altura de la ola: se ve la
+ * PENDIENTE, que deforma el reflejo, inclina la ondulación fina y mueve los brillos del sol.
+ */
+const G = 9.81;
+/** Trenes de onda: longitud (m), dirección (rad, 0 = +x; la brisa entra cruzada hacia la cámara) y pendiente máxima. */
+const OLEAJE = [
+  { lambda: 26, dir: 0.55, pend: 0.006 }, { lambda: 17, dir: 0.2, pend: 0.007 }, { lambda: 11.5, dir: 0.85, pend: 0.008 },
+  { lambda: 7.6, dir: 0.35, pend: 0.008 }, { lambda: 5.1, dir: -0.1, pend: 0.008 }, { lambda: 3.4, dir: 0.7, pend: 0.008 },
+  { lambda: 2.3, dir: 0.15, pend: 0.007 }, { lambda: 1.5, dir: 0.95, pend: 0.006 },
+].map((o, i) => ({ ...o, k: (2 * Math.PI) / o.lambda, w: Math.sqrt(G * ((2 * Math.PI) / o.lambda)), fase: (i * 2.399) % (2 * Math.PI) }));
+/** Multiplica todas las pendientes (0,05 = casi imperceptible; 0,18 = apenas se nota; 0,5 = los reflejos ondulan). */
+const OLEAJE_INTENSIDAD = 0.05;
+/** GLSL de cada tren: dirección, apagado por tamaño en pantalla (aa) y su pendiente; parcheA (largas) / parcheB (cortas). */
+const OLEAJE_GLSL = OLEAJE.map((o, i) => {
+  const dx = Math.cos(o.dir).toFixed(4), dz = (-Math.sin(o.dir)).toFixed(4), k = o.k.toFixed(4);
+  return `      { vec2 d = vec2(${dx}, ${dz});
+        float aa = 1.0 - smoothstep(0.8, 2.0, ${k} * (abs(d.x) * pxAgua.x + abs(d.y) * pxAgua.y));
+        olaG += d * (${(o.pend * OLEAJE_INTENSIDAD).toFixed(4)} * aa * ${i < 4 ? 'parcheA' : 'parcheB'}) * cos(${k} * dot(d, wp) - ${o.w.toFixed(4)} * uReloj + ${o.fase.toFixed(3)}); }`;
+}).join('\n');
+
 export function createWater(o: { rows: WaterRows; refViewProj: THREE.Matrix4; imageH: number; mobile: boolean; sun: THREE.Vector3;
   /** Objetos que no se reflejan (cielo y montañas pintados: la referencia no pinta su reflejo). */
   mirrorHide?: THREE.Object3D[] }) {
@@ -113,10 +140,11 @@ export function createWater(o: { rows: WaterRows; refViewProj: THREE.Matrix4; im
   u.uStreak = { value: 0.006 }; // paso vertical de las muestras de la estela (uv del reflejo)
   u.uStretch = { value: new THREE.Vector2(0.25, 1.0) }; // deformación del reflejo (x horizontal, y vertical)
   u.uGlint = { value: 0.35 };
+  u.uReloj = { value: 0 }; // segundos reales (time()): el oleaje usa la velocidad física de cada tren
   mat.toneMapped = false; // el color de la fila ya está en el espacio de la referencia
 
   mat.fragmentShader = mat.fragmentShader
-    .replace('uniform float alpha;', 'uniform float alpha;\nuniform sampler2D uRows;\nuniform vec3 uRowRange, uRefl;\nuniform vec2 uStretch;\nuniform float uStreak;\nuniform vec2 uTexture;\nuniform float uGlint;\nuniform mat4 uRefViewProj;')
+    .replace('uniform float alpha;', `uniform float alpha;\nuniform sampler2D uRows;\nuniform vec3 uRowRange, uRefl;\nuniform vec2 uStretch;\nuniform float uStreak;\nuniform vec2 uTexture;\nuniform float uGlint;\nuniform mat4 uRefViewProj;\nuniform float uReloj;`)
     .replace(/vec4 getNoise\( vec2 uv \) \{[\s\S]*?\n\t*\}/, SILK_NOISE)
     .replace('vec3 surfaceNormal = normalize( noise.xzy * vec3( 1.5, 1.0, 1.5 ) );', 'vec3 surfaceNormal = normalize( noise.xzy * vec3( 0.55, 1.0, 0.55 ) );')
     .replace('vec2 distortion = surfaceNormal.xz * ( 0.001 + 1.0 / distance ) * distortionScale;',
@@ -130,15 +158,35 @@ export function createWater(o: { rows: WaterRows; refViewProj: THREE.Matrix4; im
       // 9 muestras a lo largo de la estela, como el agua calma de la referencia.
       // Ondulación de agua calma: líneas finas alargadas en horizontal (x), que se desvanecen donde su período baja
       // de ~2 px (sin parpadeo a lo lejos). Aclara/oscurece el agua y corta las estelas del reflejo.
-      vec2 ripP = vec2(worldPosition.x * 0.06, worldPosition.z * 0.85) + vec2(time * 0.03, time * 0.22);
-      float ripple = (silkValue(ripP) - 0.5) + 0.5 * (silkValue(ripP * vec2(1.7, 2.3) + 7.1) - 0.5);
-      float ripAA = 1.0 - smoothstep(0.25, 0.6, fwidth(ripP.y));
-      ripple *= ripAA;
-      vec2 ruv = mirrorCoord.xy / mirrorCoord.w + distortion + vec2(ripple * 0.006, 0.0);
+      // Agua viva (ver OLEAJE): pendiente (dη/dx, dη/dz) de la suma de los trenes de onda. El tamaño de un píxel sobre el
+      // agua (m) apaga cada tren donde quedaría más fino que ~2 px en pantalla (sin titileo lejos).
+      vec2 olaG = vec2(0.0);
+      vec2 pxAgua = fwidth(worldPosition.xz);
+      vec2 wp = worldPosition.xz;
+      // Parches lentos de más y menos agitación (0,35…1,65), distintos para las ondas largas y las cortas.
+      float parcheA = mix(0.35, 1.65, silkValue(wp * vec2(0.011, 0.02) + vec2(uReloj * 0.018, -uReloj * 0.012)));
+      float parcheB = mix(0.35, 1.65, silkValue(wp * vec2(0.027, 0.05) + vec2(-uReloj * 0.03, uReloj * 0.022) + 5.3));
+${OLEAJE_GLSL}
+      // Las olas propias del agua se inclinan con estas perturbaciones (interactúan, no se dibuja una onda encima).
+      vec2 ripP = vec2(worldPosition.x * 0.06, worldPosition.z * 0.85) + vec2(time * 0.03, time * 0.22) + olaG * vec2(3.0, 12.0);
+      // Cada octava se apaga según SU tamaño en pantalla: antes la segunda (2,3 veces más fina) usaba el control de la
+      // primera y sus líneas de menos de 2 px titilaban al mover la cámara (parallax).
+      float fw = fwidth(ripP.y);
+      float ripple = (silkValue(ripP) - 0.5) * (1.0 - smoothstep(0.18, 0.45, fw))
+                   + 0.5 * (silkValue(ripP * vec2(1.7, 2.3) + 7.1) - 0.5) * (1.0 - smoothstep(0.18, 0.45, fw * 2.3));
+      // Un espejo inclinado un ángulo θ desvía el reflejo 2θ: la pendiente corre el reflejo en pantalla (más en vertical,
+      // porque a ras del agua la inclinación hacia la cámara cambia mucho la altura del rayo reflejado).
+      vec2 ruv = mirrorCoord.xy / mirrorCoord.w + distortion + vec2(ripple * 0.006, 0.0) + vec2(olaG.x * 0.9, -olaG.y * 1.6);
+      // Reflejo estirado en vertical (estela) y con un filtro suave en horizontal (−1, 0, +1 texel): los reflejos de
+      // mástiles y cabos miden 1 texel y, sin filtro, titilaban al correr el parallax.
       vec4 refl = vec4(0.0); float wsum = 0.0;
+      float tx = 0.75 / float(textureSize(mirrorSampler, 0).x);
       for (int i = -4; i <= 4; i++) {
         float w = 1.0 - abs(float(i)) / 5.0;
-        refl += texture2D(mirrorSampler, ruv + vec2(0.0, float(i) * uStreak), 1.0) * w; wsum += w;
+        vec2 p = ruv + vec2(0.0, float(i) * uStreak);
+        refl += (texture2D(mirrorSampler, p, 1.0) * 0.5 + texture2D(mirrorSampler, p - vec2(tx, 0.0), 1.0) * 0.25
+               + texture2D(mirrorSampler, p + vec2(tx, 0.0), 1.0) * 0.25) * w;
+        wsum += w;
       }
       refl /= wsum;
       float cover = refl.a * uRefl.x * (0.75 + 0.25 * reflectance);
@@ -147,14 +195,19 @@ export function createWater(o: { rows: WaterRows; refViewProj: THREE.Matrix4; im
       // la ola hacia la cámara) y trocitos de hielo flotando, alargados en horizontal, solo cerca (< 400 m).
       col *= 1.0 + uTexture.x * ripple;
       col += refl.rgb * max(ripple, 0.0) * 0.6 * uRefl.x; // las estelas brillan en las crestas
+      // Agua en movimiento: la cara que se inclina hacia la cámara refleja cielo más alto (más claro); la otra, agua.
+      col *= 1.0 + 2.0 * olaG.y;
       vec2 icePos = worldPosition.xz * vec2(0.22, 1.1);
       vec2 iceCell = floor(icePos);
       float iceH = fract(sin(dot(iceCell, vec2(127.1, 311.7))) * 43758.5453);
       vec2 iceF = fract(icePos) - 0.5 - 0.3 * (vec2(fract(iceH * 13.7), fract(iceH * 71.3)) - 0.5);
       float ice = step(1.0 - uTexture.y, iceH) * smoothstep(0.22, 0.05, length(iceF * vec2(1.0, 2.6)));
       ice *= 1.0 - smoothstep(60.0, 400.0, distance);
+      // Un trocito mide 0,2 de celda de alto: con celdas de menos de ~6 px quedaba de menos de 1 px y titilaba.
+      ice *= 1.0 - smoothstep(0.15, 0.35, fwidth(icePos.y));
       col = mix(col, vec3(0.78, 0.84, 0.9), ice * 0.75);
-      float sunAlign = max(dot(eyeDirection, reflect(-sunDirection, surfaceNormal)), 0.0);
+      vec3 normalOla = normalize(surfaceNormal + vec3(-olaG.x, 0.0, -olaG.y) * 1.5);
+      float sunAlign = max(dot(eyeDirection, reflect(-sunDirection, normalOla)), 0.0);
       col += sunColor * (pow(sunAlign, 48.0) * 0.15 + pow(sunAlign, 600.0) * 0.6) * uGlint;
       gl_FragColor = vec4(max(col, 0.0), 1.0);`);
   mat.customProgramCacheKey = () => 'antaris-hero-canal-beagle';
@@ -175,8 +228,10 @@ export function createWater(o: { rows: WaterRows; refViewProj: THREE.Matrix4; im
   };
   return {
     mesh,
-    time(t: number) { u.time.value = t * 0.6; },
+    time(t: number) { u.time.value = t * 0.6; u.uReloj.value = t; },
     stats: () => ({ pasesReflejo: renders, resolucion: [longest, Math.round(longest / aspect)] }),
-    dispose() { geo.dispose(); mat.dispose(); rowsTex.dispose(); (u.normalSampler.value as THREE.Texture).dispose(); },
+    dispose() {
+      geo.dispose(); mat.dispose(); rowsTex.dispose(); (u.normalSampler.value as THREE.Texture).dispose();
+    },
   };
 }
