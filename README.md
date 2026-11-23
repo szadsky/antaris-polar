@@ -85,7 +85,7 @@ El relieve de las bases procede de datos geográficos, pero su material, ilumina
 
 ### Fuentes editoriales
 
-Las notas publicadas enlazan al artículo individual y conservan fecha, organismo y, cuando corresponde, URL del estudio. La selección actual incluye **CONICET, CADIC-CONICET, Armada Argentina, Australian Antarctic Program y NSIDC**. British Antarctic Survey también forma parte de las fuentes autorizadas para futuras selecciones.
+Las notas publicadas enlazan al artículo individual y conservan fecha, organismo y, cuando corresponde, URL del estudio. La selección curada incluye **CONICET, CADIC-CONICET, Armada Argentina, Australian Antarctic Program y NSIDC**. También son fuentes autorizadas British Antarctic Survey, NASA Earth Observatory y Cancillería (DNA).
 
 - [CONICET · Antártida](https://www.conicet.gov.ar/tag/antartida/).
 - [CADIC-CONICET · Antártida](https://cadic.conicet.gov.ar/tag/antartida/).
@@ -93,8 +93,10 @@ Las notas publicadas enlazan al artículo individual y conservan fecha, organism
 - [Australian Antarctic Program · News](https://www.antarctica.gov.au/news/).
 - [NSIDC · Sea Ice Today](https://nsidc.org/sea-ice-today/analyses).
 - [British Antarctic Survey · News](https://www.bas.ac.uk/news/).
+- [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/), notas sobre la Antártida.
+- [Cancillería Argentina · Noticias](https://www.cancilleria.gob.ar/es/actualidad/noticias), de la que depende la DNA. Solo revisión manual: el sitio no declara licencia.
 
-Los resúmenes son propios; una proyección o simulación no se presenta como observación. No hay scraping en el navegador ni base de datos de noticias. Las fotografías requieren permiso y crédito; cuando no están documentados se usa una imagen de respaldo.
+Los resúmenes son propios; una proyección o simulación no se presenta como observación. No hay scraping en el navegador ni base de datos de noticias. Todos los días, un flujo de GitHub Actions (`scripts/actualizar-noticias.mjs`) consulta estos portales y OpenAlex (CADIC-CONICET e IAA). Las novedades se publican como **tarjetas automáticas** con la misma estructura que las curadas y enlazan al original: foto de la nota, organismo, fecha, título y un extracto citado. Solo se publican las notas cuya fuente permite reutilizar fotos y texto con crédito; las demás quedan para revisión. Los papers automáticos son solo artículos con revisión por pares. Las tarjetas destacadas, con resumen propio, siguen siendo curadas. Criterios y controles: [`NOTICIAS.md`](exploraciones/hero/src/secciones/NOTICIAS.md). Las fotografías requieren permiso y crédito; cuando no están documentados se usa una imagen de respaldo.
 
 ### Bibliografía seleccionada
 

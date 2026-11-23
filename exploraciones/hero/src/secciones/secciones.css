@@ -78,11 +78,15 @@ a.sec-tarjeta__marco:hover .sec-tarjeta__titulo { text-decoration: underline; te
 .sec-tarjeta__meta { flex-wrap: wrap; row-gap: 8px; }
 .sec-tarjeta__meta time { white-space: nowrap; }
 .sec-tarjeta__categoria { margin: 0 0 10px; font: 500 .75rem/1.3 var(--mono); color: var(--sec-meta); }
-.sec-tarjeta__credito { margin: 16px 0 0; font: 400 .75rem/1.4 var(--sans); color: var(--sec-gris); }
 a.sec-tarjeta__marco:focus-visible { outline: 3px solid #245e8d; outline-offset: -3px; }
 .sec-tarjeta:focus-within { opacity: 1; }
-.sec-creditos { margin-top: 40px; font-size: .8rem; color: var(--sec-gris); }
-.sec-creditos summary { cursor: pointer; }
+/* Créditos: una sola línea discreta al pie que se despliega; adentro, una línea por fuente. */
+.sec-creditos { margin-top: clamp(40px, 3.33vw, 64px); font-size: .75rem; line-height: 1.55; color: var(--sec-meta); }
+.sec-creditos__titulo { width: fit-content; cursor: pointer; font: 500 clamp(10px, .52vw, 12px)/1.2 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--sec-meta); }
+.sec-creditos__titulo:hover { color: var(--sec-gris); }
+.sec-creditos__nota { margin: 12px 0 8px; max-width: 110ch; }
+.sec-creditos__lista { display: grid; gap: 4px; max-width: 110ch; margin: 0; padding: 0; list-style: none; }
+.sec-creditos strong { font-weight: 500; color: var(--sec-gris); }
 .sec-creditos a { color: inherit; text-underline-offset: 3px; }
 
 /* Estructura de fila editorial: título, autores, publicación y acceso. */
@@ -120,3 +124,23 @@ a.sec-tarjeta__marco:focus-visible { outline: 3px solid #245e8d; outline-offset:
 
 .sec-intro__logo { display: block; width: 150px; max-width: 100%; height: auto; }
 @media (max-width: 760px) { .sec-intro { grid-template-columns: 1fr; gap: 24px; } .sec-intro__logo { width: 120px; } }
+
+/* Descripción breve de la lista automática de papers («_Publicaciones recientes · CADIC e IAA»). */
+.sec-carrusel__desc { margin: 12px 0 0; max-width: 68ch; font: 400 clamp(13px, .67vw, 16px)/1.5 var(--sans); color: var(--sec-gris); text-wrap: pretty; }
+
+/* ── Textos que respetan la composición (ver observarTextos en pagina.ts) ─────────────────────────────────────── */
+/* Una línea: se corta con «…». Al pasar el mouse o enfocar la tarjeta/fila, la copia móvil reemplaza a la truncada y
+   hace un loop de ida y vuelta con transform (Web Animations, en pagina.ts) para leer el texto entero. */
+.js-trunca { position: relative; display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.js-trunca__movil { position: absolute; top: 0; left: 0; white-space: nowrap; opacity: 0; pointer-events: none; transform: translateX(0); }
+a:hover .js-trunca.es-truncado, a:focus-visible .js-trunca.es-truncado { text-overflow: clip; }
+a:hover .es-truncado > .js-trunca__fijo, a:focus-visible .es-truncado > .js-trunca__fijo { opacity: 0; }
+a:hover .es-truncado > .js-trunca__movil, a:focus-visible .es-truncado > .js-trunca__movil { opacity: 1; } /* el loop lo anima pagina.ts */
+/* Fuente y fecha: siempre una línea; se trunca la fuente, nunca la fecha. */
+.sec-tarjeta { min-width: 0; } /* sin esto, el texto en nowrap ensancha la tarjeta (mínimo automático del ítem flex) */
+.sec-tarjeta__meta { flex-wrap: nowrap; }
+.sec-tarjeta__fuente { flex: 0 1 auto; }
+.sec-tarjeta__meta .sec-tarjeta__sep, .sec-tarjeta__meta time { flex: none; }
+/* Varias líneas: alto fijo en líneas (título 3, bajada 2) para que todas las tarjetas compongan igual. */
+.sec-tarjeta__titulo.js-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+

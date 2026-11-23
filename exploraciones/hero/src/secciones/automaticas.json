@@ -1,0 +1,427 @@
+{
+  "aviso": "Generado por scripts/actualizar-noticias.mjs. No editar a mano: para destacar una nota, pasarla a noticias.json (ver NOTICIAS.md).",
+  "actualizadoEl": "2026-11-22",
+  "notas": [
+    {
+      "id": "armada-el-rompehielos-ara-almirante-irizar-se-alista-para",
+      "titulo": "El rompehielos ARA “Almirante Irízar” se alista para la Campaña Antártica de Verano 2026-27",
+      "organismo": "Armada Argentina",
+      "fecha": "2026-11-11",
+      "idioma": "es",
+      "url": "https://www.argentina.gob.ar/noticias/el-rompehielos-ara-almirante-irizar-se-alista-para-la-campana-antartica-de-verano-2026-27",
+      "extracto": "La unidad arribó al Apostadero Naval Buenos Aires luego de completar una navegación de prueba en la que se verificaron sus principales sistemas y se realizaron ejercicios de adiestramiento de la…",
+      "licenciaTexto": {
+        "nombre": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/armada-el-rompehielos-ara-almirante-irizar-se-alista-para.webp",
+        "original": "https://www.argentina.gob.ar/sites/default/files/2026/11/1794423144967.jpg",
+        "credito": "Armada Argentina",
+        "licencia": "CC BY 4.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "permisoUrl": "https://www.argentina.gob.ar/terminos-y-condiciones",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "id": "nasa-ozone-hole-reaches-its-2026-maximum",
+      "titulo": "Ozone Hole Reaches Its 2026 Maximum",
+      "organismo": "NASA Earth Observatory",
+      "fecha": "2026-11-09",
+      "idioma": "en",
+      "url": "https://science.nasa.gov/earth/earth-observatory/ozone-hole-reaches-its-2026-maximum/",
+      "extracto": "The ozone hole ranked seventh largest by area in 48 years of monitoring, but it was not as deep as other large holes on record.",
+      "licenciaTexto": {
+        "nombre": "uso con crédito",
+        "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/nasa-ozone-hole-reaches-its-2026-maximum.webp",
+        "original": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/iotd/2026/ozone-hole-reaches-its-2026-maximum/ozone_geos5_20260918_th.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "credito": "NASA Earth Observatory / Lauren Dauphin",
+        "licencia": "uso con crédito",
+        "licenciaUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "permisoUrl": "https://science.nasa.gov/earth/earth-observatory/ozone-hole-reaches-its-2026-maximum/",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "id": "armada-el-aviso-ara-bahia-agradable-zarpo-para-participar",
+      "titulo": "El aviso ARA “Bahía Agradable” zarpó para participar de la Patrulla Antártica Naval Combinada",
+      "organismo": "Armada Argentina",
+      "fecha": "2026-11-06",
+      "idioma": "es",
+      "url": "https://www.argentina.gob.ar/noticias/el-aviso-ara-bahia-agradable-zarpo-para-participar-de-la-patrulla-antartica-naval-combinada",
+      "extracto": "Dejó su apostadero en la Base Naval Mar del Plata con rumbo a la ciudad de Ushuaia, previa escala logística en la Base Naval Puerto Belgrano.",
+      "licenciaTexto": {
+        "nombre": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/armada-el-aviso-ara-bahia-agradable-zarpo-para-participar.webp",
+        "original": "https://www.argentina.gob.ar/sites/default/files/2026/11/1793980468988_0.jpg",
+        "credito": "Armada Argentina",
+        "licencia": "CC BY 4.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "permisoUrl": "https://www.argentina.gob.ar/terminos-y-condiciones",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "id": "nasa-vega-island-frozen-in-fright",
+      "titulo": "Vega Island Frozen in Fright",
+      "organismo": "NASA Earth Observatory",
+      "fecha": "2026-10-30",
+      "idioma": "en",
+      "url": "https://science.nasa.gov/earth/earth-observatory/vega-island-frozen-in-fright/",
+      "extracto": "The sight of an icy skull-like visage on the Antarctic island could make one’s blood run cold.",
+      "licenciaTexto": {
+        "nombre": "uso con crédito",
+        "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/nasa-vega-island-frozen-in-fright.webp",
+        "original": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/iotd/2026/vega-island-frozen-in-fright/vegaislandzm_oli2_20261010_th.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "credito": "NASA Earth Observatory / Lauren Dauphin",
+        "licencia": "uso con crédito",
+        "licenciaUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "permisoUrl": "https://science.nasa.gov/earth/earth-observatory/vega-island-frozen-in-fright/",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "id": "nasa-a-81-reaches-south-georgia",
+      "titulo": "A-81 Reaches South Georgia",
+      "organismo": "NASA Earth Observatory",
+      "fecha": "2026-10-27",
+      "idioma": "en",
+      "url": "https://science.nasa.gov/earth/earth-observatory/a-81-reaches-south-georgia/",
+      "extracto": "The Antarctic iceberg made a relatively quick exit from the Weddell Sea, only to slow at the edge of a remote island’s underwater shelf.",
+      "licenciaTexto": {
+        "nombre": "uso con crédito",
+        "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/nasa-a-81-reaches-south-georgia.webp",
+        "original": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/iotd/2026/a-81-reaches-south-georgia/iceberga81_tmo_20261020_th.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "credito": "NASA Earth Observatory / Michala Garrison",
+        "licencia": "uso con crédito",
+        "licenciaUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "permisoUrl": "https://science.nasa.gov/earth/earth-observatory/a-81-reaches-south-georgia/",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "id": "armada-homenaje-por-el-50-aniversario-del-accidente-del",
+      "titulo": "Homenaje por el 50° aniversario del accidente del Neptune 2-P-103 en la Antártida",
+      "organismo": "Armada Argentina",
+      "fecha": "2026-10-19",
+      "idioma": "es",
+      "url": "https://www.argentina.gob.ar/noticias/homenaje-por-el-50deg-aniversario-del-accidente-del-neptune-2-p-103-en-la-antartida",
+      "extracto": "Honraron la memoria de los 14 tripulantes que perdieron la vida durante el siniestro y las posteriores operaciones de búsqueda y rescate en el continente blanco.",
+      "licenciaTexto": {
+        "nombre": "CC BY 4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/armada-homenaje-por-el-50-aniversario-del-accidente-del.webp",
+        "original": "https://www.argentina.gob.ar/sites/default/files/2026/10/1792415640987.jpg",
+        "credito": "Armada Argentina",
+        "licencia": "CC BY 4.0",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "permisoUrl": "https://www.argentina.gob.ar/terminos-y-condiciones",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "id": "conicet-el-conicet-participo-de-la-37-reunion-de",
+      "titulo": "El CONICET participó de la 37° Reunión de Administradores de Programas Antárticos Latinoamericanos – RAPAL",
+      "organismo": "CONICET",
+      "fecha": "2026-10-13",
+      "idioma": "es",
+      "url": "https://www.conicet.gov.ar/el-conicet-participo-de-la-37-reunion-de-administradores-de-programas-antarticos-latinoamericanos-rapal/",
+      "extracto": "Por primera vez, el Consejo Nacional de Investigaciones Científicas y Técnicas (CONICET) estuvo presente en la Reunión de Administradores de Programas Antárticos Latinoamericanos (RAPAL). Este encuentro reúne anualmente a los responsables de los programas antárticos de la…",
+      "licenciaTexto": {
+        "nombre": "CC BY 2.5 AR",
+        "url": "https://creativecommons.org/licenses/by/2.5/ar/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/conicet-el-conicet-participo-de-la-37-reunion-de.webp",
+        "original": "https://www.conicet.gov.ar/wp-content/uploads/000-web-147.jpg",
+        "credito": "CONICET",
+        "licencia": "CC BY 2.5 AR",
+        "licenciaUrl": "https://creativecommons.org/licenses/by/2.5/ar/",
+        "permisoUrl": "https://www.conicet.gov.ar/el-conicet-participo-de-la-37-reunion-de-administradores-de-programas-antarticos-latinoamericanos-rapal/",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-22",
+      "tambienEn": [
+        {
+          "organismo": "CADIC-CONICET",
+          "url": "https://cadic.conicet.gov.ar/el-conicet-participo-de-la-37-reunion-de-administradores-de-programas-antarticos-latinoamericanos-rapal/"
+        }
+      ]
+    },
+    {
+      "id": "nasa-antarctic-sea-ice-grows-to-its-2026-maximum",
+      "titulo": "Antarctic Sea Ice Grows to Its 2026 Maximum",
+      "organismo": "NASA Earth Observatory",
+      "fecha": "2026-10-12",
+      "idioma": "en",
+      "url": "https://science.nasa.gov/earth/earth-observatory/antarctic-sea-ice-grows-to-its-2026-maximum/",
+      "extracto": "The ice reached its third-lowest maximum extent since satellite observations began.",
+      "licenciaTexto": {
+        "nombre": "uso con crédito",
+        "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+      },
+      "imagen": {
+        "src": "/secciones/noticias/auto/nasa-antarctic-sea-ice-grows-to-its-2026-maximum.webp",
+        "original": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/iotd/2026/antarctic-sea-ice-grows-to-its-2026-maximum/antarctic_nsidc_20260914_th.jpg/jcr:content/renditions/cq5dam.web.1280.1280.jpeg",
+        "credito": "NASA Earth Observatory / Michala Garrison",
+        "licencia": "uso con crédito",
+        "licenciaUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+        "permisoUrl": "https://science.nasa.gov/earth/earth-observatory/antarctic-sea-ice-grows-to-its-2026-maximum/",
+        "modificaciones": "Redimensionada y convertida a WebP; recorte visual para la card."
+      },
+      "detectadaEl": "2026-11-22"
+    }
+  ],
+  "papers": [
+    {
+      "titulo": "Diet composition of the southern elephant seal (Mirounga leonina) at King George Island, based on stable isotopes and fatty acids",
+      "autores": [
+        "Catalina Olavarría-Ly",
+        "Maritza Sepúlveda",
+        "Andrea Colilef",
+        "Fadia Tala",
+        "Michael Araya",
+        "Javier Negrete",
+        "Carmen Barrios‐Guzmán",
+        "Alicia I. Guerrero"
+      ],
+      "revista": "Marine Biology",
+      "anio": 2026,
+      "fecha": "2026-11-20",
+      "tipo": "article",
+      "doi": "10.1007/s00227-026-04982-8",
+      "url": "https://doi.org/10.1007/s00227-026-04982-8",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7237117937",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "King George",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "Prácticas tecnológicas líticas de sociedades cazadoras-recolectoras en el extremo oriental del canal Beagle durante el Holoceno medio: el sitio Heshkaia 60",
+      "autores": [
+        "O. Herrero",
+        "Nélida Pal",
+        "Angélica M. Tívoli"
+      ],
+      "revista": "Intersecciones en antropología",
+      "anio": 2026,
+      "fecha": "2026-11-13",
+      "tipo": "article",
+      "doi": "10.37176/iea.27.2.2026.1045",
+      "url": "https://doi.org/10.37176/iea.27.2.2026.1045",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7226039459",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "canal Beagle",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "Energy allocation and nutritional status during early development of two sub-Antarctic Southern cod species under environmental stress",
+      "autores": [
+        "Canela Chaparro-Godoy",
+        "Cintia Pamela Fraysse",
+        "Marina V. Díaz",
+        "Claudia C. Boy",
+        "Fabiana L. Capitanio",
+        "Daniel Osvaldo Bruno"
+      ],
+      "revista": "Journal of Thermal Biology",
+      "anio": 2026,
+      "fecha": "2026-11-04",
+      "tipo": "article",
+      "doi": "10.1016/j.jtherbio.2026.104607",
+      "url": "https://doi.org/10.1016/j.jtherbio.2026.104607",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7167383671",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "sub-Antarc",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "Reconstructing ancient ecosystems: guanaco and marine carrion as drivers of predator-prey networks in Southern South America",
+      "autores": [
+        "Fernando Santiago",
+        "Ulises Balza",
+        "Tomás I. Marina"
+      ],
+      "revista": "Frontiers in Ecology and Evolution",
+      "anio": 2026,
+      "fecha": "2026-11-02",
+      "tipo": "article",
+      "doi": "10.3389/fevo.2026.1952606",
+      "url": "https://doi.org/10.3389/fevo.2026.1952606",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7225091288",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Tierra del Fuego",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "Paleoenvironmental dynamics of the La Meseta Formation, Antarctic Peninsula: A high-latitude record of the Middle Eocene Climatic Optimum?",
+      "autores": [
+        "Bruna C. Schneider",
+        "Karlos Guilherme Diemer Kochhann",
+        "Cecilia R. Amenábar",
+        "Leslie M.E. Manríquez",
+        "Lilian Maia Leandro",
+        "Franciele Agnesa Trentin",
+        "Jorge Villegas Martín",
+        "Natália Sêneda Martarello",
+        "Renata Nunes CHALINSKI",
+        "Gerson Fauth",
+        "Rodrigo Scalise Horodyski",
+        "Rodrigo do Monte Guerra"
+      ],
+      "revista": "Palaeogeography Palaeoclimatology Palaeoecology",
+      "anio": 2026,
+      "fecha": "2026-11-01",
+      "tipo": "article",
+      "doi": "10.1016/j.palaeo.2026.114353",
+      "url": "https://doi.org/10.1016/j.palaeo.2026.114353",
+      "fuenteMetadatos": "https://api.openalex.org/works/W4417511957",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "Seasonal and interannual variability of nearshore diatom assemblages at Laurie Island (South Orkney Islands, Antarctica) under anomalous sea-ice cover",
+      "autores": [
+        "Noelia L. Trifoglio",
+        "Viviana A. Alder"
+      ],
+      "revista": "Journal of Marine Systems",
+      "anio": 2026,
+      "fecha": "2026-11-01",
+      "tipo": "article",
+      "doi": "10.1016/j.jmarsys.2026.104341",
+      "url": "https://doi.org/10.1016/j.jmarsys.2026.104341",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7226020385",
+      "instituciones": [
+        "CADIC-CONICET",
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "Pyroclastic-sedimentary interactions in a marine environment: facies architecture and depositional model of the “Unnamed Strata” at Kotick Point, James Ross Island, Antarctica",
+      "autores": [
+        "Flavia M. Salani",
+        "Andrea Concheyro",
+        "Gervasio M. Robles Hurtado"
+      ],
+      "revista": "Journal of South American Earth Sciences",
+      "anio": 2026,
+      "fecha": "2026-10-30",
+      "tipo": "article",
+      "doi": "10.1016/j.jsames.2026.106334",
+      "url": "https://doi.org/10.1016/j.jsames.2026.106334",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7224937005",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "Soil and climatic co-limitation drive productivity in mature Nothofagus pumilio forests of Tierra del Fuego, Argentina",
+      "autores": [
+        "Nirvana Nahir Churquina",
+        "Milena Montangero",
+        "Julián Rodríguez‐Souilla",
+        "Lucía Bottan",
+        "Santiago Favoretti",
+        "María Vanessa Lencinas",
+        "Guillermo José Martínez Pastur"
+      ],
+      "revista": "Canadian Journal of Forest Research",
+      "anio": 2026,
+      "fecha": "2026-10-23",
+      "tipo": "article",
+      "doi": "10.1139/cjfr-2026-0225",
+      "url": "https://doi.org/10.1139/cjfr-2026-0225",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7223415748",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Tierra del Fuego",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "The diet of non-breeding male Antarctic fur seals in the South Shetland Islands",
+      "autores": [
+        "Ricardo Casaux",
+        "Javier Negrete",
+        "Aldo Corbalán",
+        "Agustín Sánchez Rey",
+        "Mariana A. Juáres",
+        "Alejandro R Carlini"
+      ],
+      "revista": "Antarctic Science",
+      "anio": 2026,
+      "fecha": "2026-10-21",
+      "tipo": "article",
+      "doi": "10.1017/s0954102026100868",
+      "url": "https://doi.org/10.1017/s0954102026100868",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7223151379",
+      "instituciones": [
+        "Instituto Antártico Argentino"
+      ],
+      "pertinencia": "Antarc",
+      "detectadaEl": "2026-11-22"
+    },
+    {
+      "titulo": "ZooMS and mtDNA as a tool to explore the exploitation of cetaceans: A case study from Tierra del Fuego (southern South America)",
+      "autores": [
+        "María Paz Martinoli",
+        "Atilio Francisco Zangrando",
+        "Angélica M. Tívoli",
+        "Marianne Christensen",
+        "Zara D. Evans",
+        "Lindsey Paskulin",
+        "Jay Hilsden",
+        "Camilla Speller"
+      ],
+      "revista": "The Journal of Island and Coastal Archaeology",
+      "anio": 2026,
+      "fecha": "2026-10-16",
+      "tipo": "article",
+      "doi": "10.1080/15564894.2026.2716105",
+      "url": "https://doi.org/10.1080/15564894.2026.2716105",
+      "fuenteMetadatos": "https://api.openalex.org/works/W7222719180",
+      "instituciones": [
+        "CADIC-CONICET"
+      ],
+      "pertinencia": "Tierra del Fuego",
+      "detectadaEl": "2026-11-22"
+    }
+  ]
+}
