@@ -211,6 +211,15 @@ desde (0, 0).
 | 07-terreno-nevado | **No se publica como imagen.** Da `base-mascaras.webp` (roca, pasto y cobertura), con la que el terreno generado ajusta su silueta y pone la roca, y los recortes de pasto. |
 | 08-pinguino | **No se usa.** Lo reemplaza el pingüino 3D del laboratorio. |
 
+**Limpieza de las capas** (`scripts/limpiar-capas.mjs`, la usa `preparar-assets.mjs`). La separación por IA dejó restos
+de los barcos en 02 y 03 (mástiles y cascos a medio borrar) y algunas piezas de barco en el fondo en vez de en 06. Como
+los barcos son un plano aparte con su propio parallax, esos restos quedaban corridos detrás de cada barco. Antes de
+recortar, se rellena la silueta de cada barco (alfa de 06, ensanchada 6 px y con las muescas de hasta 24 px cerradas)
+interpolando por fila el paisaje de los costados. En el atlas de barcos, el borde semitransparente toma el color del
+interior (traía la bruma del fondo original), se ajusta un poco su alfa y el color se extiende 2 px hacia lo
+transparente: sin eso aparecía un halo al moverse. La profundidad de las montañas (`profundidad-montanas.webp`) no se
+regeneró: se calculó con las capas sin limpiar, y donde estaban los restos puede tener un leve desvío local.
+
 `scripts/inspeccionar-capas.mjs` y `scripts/hoja-de-capas.mjs` reproducen la revisión inicial de las capas (cobertura de
 alfa y hoja de contacto).
 

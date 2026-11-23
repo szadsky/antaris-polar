@@ -4,6 +4,7 @@
 import sharp from 'sharp';
 import { writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { IMG, F_PX, CAM_H, HORIZON_ROW } from './camara.mjs';
+import { mascaraBarcos, rellenar, limpiarBordes } from './limpiar-capas.mjs';
 
 const W = IMG.w, H = IMG.h, OUT = 'public/hero', CAPAS = 'fuente/capas';
 mkdirSync(OUT, { recursive: true });
@@ -15,10 +16,15 @@ const size = (f) => (report.bytes[f] = statSync(`${OUT}/${f}`).size);
 // ── 1. Capas pintadas que se publican (cielo, cumbres, laderas) ─────────────────────────────────────────
 await sharp(`${CAPAS}/01-cielo.png`).removeAlpha().webp({ quality: 84 }).toFile(`${OUT}/cielo.webp`); size('cielo.webp');
 // Recortes verticales (solo las filas con contenido) para no publicar transparencia.
+// Antes de recortar se borran los restos de barcos que dejó la separación de capas (scripts/limpiar-capas.mjs): los
+// barcos son un plano aparte con su propio parallax y esos restos quedaban corridos detrás de cada barco.
 const CROPS = { cumbres: [140, 452], laderas: [320, 540] };
+const mascaraBarcosAlto = mascaraBarcos(await rgba('06-barcos-y-boyas.png'), W, H);
 for (const [name, file] of [['cumbres', '02-cumbres-nevadas.png'], ['laderas', '03-laderas-y-bruma.png']]) {
   const [y0, y1] = CROPS[name];
-  await sharp(`${CAPAS}/${file}`).extract({ left: 0, top: y0, width: W, height: y1 - y0 }).webp({ quality: 86, alphaQuality: 90 }).toFile(`${OUT}/${name}.webp`); size(`${name}.webp`);
+  const limpia = limpiarBordes(rellenar(await rgba(file), W, H, mascaraBarcosAlto), W, H, { decontaminar: false });
+  await sharp(limpia, { raw: { width: W, height: H, channels: 4 } }).extract({ left: 0, top: y0, width: W, height: y1 - y0 })
+    .webp({ quality: 86, alphaQuality: 90 }).toFile(`${OUT}/${name}.webp`); size(`${name}.webp`);
 }
 
 // ── 2. Profundidad de las montañas: la genera scripts/profundidad-montanas.mjs (una pasada de DA V2 por capa) ──
@@ -60,7 +66,9 @@ for (const [name, file] of [['cumbres', '02-cumbres-nevadas.png'], ['laderas', '
     const si = (s.y0 + y) * W + s.x0 + x; if (lab[si] !== s.id) continue;
     const di = ((s.ay + y) * atlasW + s.ax + x) * 4; for (let k = 0; k < 4; k++) atlas[di + k] = b[si * 4 + k];
   }
-  await sharp(atlas, { raw: { width: atlasW, height: atlasH, channels: 4 } }).webp({ quality: 88, alphaQuality: 95 }).toFile(`${OUT}/barcos.webp`); size('barcos.webp');
+  // Borde limpio: sin el color de la bruma del fondo original ni negro del transparente (halo al moverse).
+  const atlasLimpio = limpiarBordes(atlas, atlasW, atlasH);
+  await sharp(atlasLimpio, { raw: { width: atlasW, height: atlasH, channels: 4 } }).webp({ quality: 88, alphaQuality: 95 }).toFile(`${OUT}/barcos.webp`); size('barcos.webp');
   writeFileSync(`${OUT}/barcos.json`, JSON.stringify({ atlas: [atlasW, atlasH], sprites: sprites.map(({ x0, y0, w, h, ax, ay, flotacion }) => ({ x: x0, y: y0, w, h, ax, ay, flotacion })) }));
   report.barcos = sprites.length;
 }
