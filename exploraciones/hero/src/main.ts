@@ -16,6 +16,7 @@ import { createTerrain, loadMasks } from './terrain';
 import { createPenguin } from './penguin';
 import { createGrass } from './grass';
 import { createFrost } from './frost';
+import { createTextoEscena } from './texto-escena';
 import { loadTerrainTextures } from './snow/terrain-textures';
 
 /**
@@ -171,8 +172,14 @@ async function start() {
   };
   leerColorSeccion();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', leerColorSeccion);
-  // Los textos se apagan cuando el frente (sin su ruido) llega a la esquina más expuesta de cada uno; sus velos con ellos.
-  const copyEls = [...hero.querySelectorAll<HTMLElement>('.hero-copy > h1, .hero-lead, .hero-coords, .hero-explore, .hero-note')];
+  // Título y bajada quedan bajo la escarcha: durante la transición se dibujan dentro del cuadro WebGL (src/texto-escena.ts)
+  // y el HTML queda transparente, así el efecto los tapa como a la escena en vez de flotar sobre el color de la sección.
+  // El resto (botón, coordenadas, nota) y los velos se apagan cuando el frente llega a la esquina más expuesta de su texto.
+  // (El título va dentro de .hero-center: el selector no puede ser `.hero-copy > h1`, que lo dejaba afuera.)
+  const copyEls = [...hero.querySelectorAll<HTMLElement>('.hero-copy h1, .hero-lead, .hero-coords, .hero-explore, .hero-note')];
+  const enEscena = copyEls.filter((el) => el.matches('.hero-copy h1, .hero-lead'));
+  const textoEscena = createTextoEscena(renderer, canvas, enEscena);
+  const EN_TRANSICION = 0.0005;
   let copyReach: number[] = [];
   const superS = (x: number, y: number) => Math.pow(Math.abs(x) ** 6 + Math.abs(y) ** 6, 1 / 6);
   const measureCopy = () => {
@@ -189,13 +196,19 @@ async function start() {
   void document.fonts?.ready.then(measureCopy);
   let lastFade = -1;
   const fadeCopy = (p: number) => {
-    if (Math.abs(p - lastFade) < 0.002) return;
+    // El umbral ahorra trabajo en cambios mínimos, pero entrar o salir del reposo (p = 0) se aplica siempre: si no, el
+    // texto HTML podía quedar transparente al volver arriba.
+    const cruza = (p <= EN_TRANSICION) !== (lastFade <= EN_TRANSICION);
+    if (Math.abs(p - lastFade) < 0.002 && !cruza) return;
     lastFade = p;
     const e = frost.edgeAt(p);
     const sm = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
     // En reposo (p = 0) todo visible; con el primer scroll, cada texto se apaga cuando el frente llega a su esquina.
     const op = copyReach.map((sMax) => 1 - sm(0, 0.04, p) * sm(-0.06, 0.06, sMax - e));
-    copyEls.forEach((el, i) => { el.style.opacity = String(op[i] ?? 1); });
+    // Título y bajada: en transición los dibuja WebGL bajo la escarcha, así que el HTML queda transparente (no oculto).
+    copyEls.forEach((el, i) => {
+      el.style.opacity = enEscena.includes(el) ? (p > EN_TRANSICION ? '0' : '') : String(op[i] ?? 1);
+    });
     // El velo del título es más ancho que el título: se apaga antes, para no ensuciar de gris lo ya cubierto.
     hero.style.setProperty('--velo-titulo', String(Math.min(op[0] ?? 1, 1 - sm(0.06, 0.28, p))));
     hero.style.setProperty('--velo-pie', String(Math.min(op[1] ?? 1, op[2] ?? 1)));
@@ -243,6 +256,8 @@ async function start() {
     if (!still()) { penguin.update(dt); water.time(t); }
     else if (firstFrame) { penguin.update(0); }
     renderer.render(scene, camera);
+    // En transición, título y bajada entran al cuadro antes de la escarcha, que los tapa junto con la escena.
+    if (frostCur > EN_TRANSICION) textoEscena.render();
     // Máscara de transición sobre el cuadro (nada con progreso 0). Con «reducir movimiento» sigue al scroll, quieta.
     frost.render(frostCur, still() ? 0 : t);
     fadeCopy(frostCur);
@@ -299,7 +314,7 @@ async function start() {
     // Fija el progreso y dibuja un cuadro en el momento (sirve aunque la pestaña esté oculta y el bucle en pausa).
     __heroFrost: (p: number | null) => {
       frostFijo = p; onScroll(); frostCur = frostT; scrollCur = scrollT;
-      applyCamera(); renderer.render(scene, camera); frost.render(frostCur, 0); fadeCopy(frostCur);
+      applyCamera(); renderer.render(scene, camera); if (frostCur > EN_TRANSICION) textoEscena.render(); frost.render(frostCur, 0); fadeCopy(frostCur);
     },
     __heroPose: (x: number, y: number, scroll = 0) => { current.set(x, y); scrollCur = scroll; applyCamera(); renderer.render(scene, camera); },
     __heroCapture: (nombre: string) => { penguin.update(0); renderer.render(scene, camera); const png = canvas.toDataURL('image/png'); return fetch('/__captura?nombre=' + encodeURIComponent(nombre), { method: 'POST', body: png }).then((r) => r.text()); },
@@ -319,7 +334,7 @@ async function start() {
       });
     }).catch((err) => console.error('Panel de profundidad:', err));
   }
-  window.addEventListener('pagehide', () => { deviceParallax.dispose(); panel?.destroy(); renderer.setAnimationLoop(null); backdrop.dispose(); base.dispose(); grass.dispose(); penguin.dispose(); water.dispose(); frost.dispose(); renderer.dispose(); }, { once: true });
+  window.addEventListener('pagehide', () => { deviceParallax.dispose(); panel?.destroy(); renderer.setAnimationLoop(null); backdrop.dispose(); base.dispose(); grass.dispose(); penguin.dispose(); water.dispose(); textoEscena.dispose(); frost.dispose(); renderer.dispose(); }, { once: true });
 }
 
 start().catch((err) => {

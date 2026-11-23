@@ -89,3 +89,6 @@ body.weather-dial-theme {
 @media(max-width:640px) { .hero-weather { width:min(320px,calc(100% - 32px)); } }
 /* Más aire debajo de las temperaturas. */
 .weather-card { padding-bottom:18px; }
+/* Fuente de los datos dentro de la tarjeta: pie a lo ancho de las dos columnas, con separador fino. */
+.weather-card { padding-bottom: 10px; }
+.weather-source { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #b2c6d366; color: #617989; text-align: center; font: 500 9px/1.4 var(--sans); text-shadow: none; }
