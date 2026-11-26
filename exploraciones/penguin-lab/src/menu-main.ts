@@ -7,12 +7,18 @@ else { document.documentElement.style.setProperty('--site-nav-h', '36px'); docum
 // Incrustada, la página que la contiene la pausa cuando la sección sale de vista (mismo origen): no dibuja de más.
 const parentOrigin=new URLSearchParams(location.search).get('parentOrigin')||location.origin;
 let embedPausado = false;
+// Incrustada y sin activar (la sección del home mientras se la mira o se pasa scrolleando) dibuja liviano: 30 cuadros/s
+// y densidad de píxeles 1. La escena es casi toda GPU (≈ 28 ms por cuadro a 1920 px con densidad 1,25, medido) y
+// comparte la GPU con el home: a 60 cuadros/s la saturaba y el scroll del home se trababa. Al activarla vuelve a lo normal.
+let embedActiva = !embed;
+let alCambiarActiva: (() => void) | null = null;
 if(embed)window.addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage('antaris:close',parentOrigin);});
 if (embed) window.addEventListener('message', (e) => {
   if (e.source!==parent || e.origin !== parentOrigin) return;
   if(e.data?.type==='antaris:control' && ['step-sound','reset'].includes(e.data.id)){document.getElementById(e.data.id)?.click();parent.postMessage({type:'antaris:sound',text:document.getElementById('step-sound')?.textContent},parentOrigin);}
   if (e.data === 'antaris:pausa') embedPausado = true;
   else if (e.data === 'antaris:sigue') embedPausado = false;
+  else if (e.data === 'antaris:activa' || e.data === 'antaris:inactiva') { const on = e.data === 'antaris:activa'; if (on !== embedActiva) { embedActiva = on; alCambiarActiva?.(); } }
 });
 import {applyKingPenguinColors} from './king-penguin-colors';
 import {groundedSlideClip,slideSupportWeight} from './slide-animation';
@@ -23,14 +29,15 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {placeIslandBase,STRUCTURES,type IslandStructure} from './island/island-base';
+import {bordesEnSegundoPlano} from './island/bordes';
 import {savedPose,setupBaseEditor} from './island/base-editor';
 import {loadTerrainTextures} from './snow/terrain-textures';
-import {TERRAINS,terrainSpec,IslandTerrain,findSpawn} from './island/island-terrain';
-import {buildIslandMaps} from './island/island-maps';
+import {TERRAINS,terrainSpec,findSpawn} from './island/island-terrain';
+import {generarIsla} from './island/generar';
 import {noiseTexture,detailTexture} from './snow/materials';
 import {detailTextureCorrected} from './snow/detail-corrected';
 import {createConstruction} from './snow/construction';
-import {IslandGround,SUN_DIRECTION} from './island/island-scene';
+import {IslandGround,SUN_DIRECTION,WATER_SCALE} from './island/island-scene';
 import {SnowParticles} from './snow-particles';
 import {setupUiToggle} from './ui-toggle';
 import {setupTouchControls} from './touch-controls';
@@ -54,7 +61,8 @@ async function main(){
  for(const terrain of TERRAINS){const link=document.createElement('a');link.href='?terreno='+terrain.id;link.textContent=terrain.name;link.title=terrain.summary;if(terrain.id===spec.id)link.setAttribute('aria-current','page');nav.append(link);}
  document.getElementById('island-summary')!.textContent=spec.summary;
  const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('scene') as HTMLCanvasElement,antialias:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
+ const densidad=()=>embedActiva?Math.min(devicePixelRatio,1.5):1;
+ renderer.setPixelRatio(densidad());renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  const scene=new THREE.Scene();scene.background=new THREE.Color(BACKGROUND);scene.fog=new THREE.Fog(BACKGROUND,38,120);
  const camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,320);
@@ -77,7 +85,8 @@ async function main(){
  // Precarga (la del visor de bases, snow/construction.ts): con las alturas de la isla, una malla que se arma por pasos
  // mientras se preparan los mapas, el material, el agua y el pingüino; al terminar, se transforma en la isla desde el
  // punto de aparición. Relieve SINTÉTICO, no REMA.
- const islandTerrain=new IslandTerrain(spec);
+ // Relieve y mapas en un worker (island/generar.ts): ≈ 0,56 s de cálculo que antes congelaban el armado del terreno.
+ const isla=generarIsla(spec,SUN_DIRECTION,WATER_SCALE);const islandTerrain=await isla.terreno;
  const home=findSpawn(islandTerrain);
  {const look=new THREE.Vector3(home.x,islandTerrain.sample(home.x,home.z)+VIEW.lookHeight,home.z),a=cameraAzimuth(),h=Math.cos(VIEW.elevation)*VIEW.distance;
   camera.position.set(look.x+Math.sin(a)*h,look.y+Math.sin(VIEW.elevation)*VIEW.distance,look.z+Math.cos(a)*h);controls.target.copy(look);controls.update();}
@@ -99,17 +108,19 @@ async function main(){
  const assets=Promise.all([new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'assets/models/penguin-custom-smooth.glb'),loadTerrainTextures(renderer,renderer.capabilities.getMaxAnisotropy()),structureModels]);
  // El trabajo pesado va en tramos, con un cuadro entre cada uno: la malla sigue animada.
  const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>r(null)));
- await nextFrame();noiseTexture();await nextFrame();detailTexture();await nextFrame();detailTextureCorrected();await nextFrame();
- const maps=buildIslandMaps(islandTerrain,SUN_DIRECTION);await nextFrame();
- const ground=new IslandGround(spec,{terrain:islandTerrain,maps,mobile:matchMedia("(pointer: coarse)").matches,maxAniso:renderer.capabilities.getMaxAnisotropy()});scene.add(ground.group);
+ await nextFrame();noiseTexture();await nextFrame();const detalle=await isla.detalle;detailTexture(detalle.detalle);detailTextureCorrected(detalle.corregido);await nextFrame();
+ const {mapas:maps,pre}=await isla.mapas;await nextFrame();
+ const ground=new IslandGround(spec,{terrain:islandTerrain,maps,pre,mobile:matchMedia("(pointer: coarse)").matches,maxAniso:renderer.capabilities.getMaxAnisotropy()});scene.add(ground.group);
  ground.ocean.setSun(new THREE.Vector3(...SUN_DIRECTION),sun.color);
  const terrain=ground.terrain;
  const [gltf,textures,structureGltfs]=await assets;
  // Una por una: las automáticas no pisan a las ya ubicadas (1 m de separación).
  const structures:{spec:typeof STRUCTURES[number];s:IslandStructure}[]=[];
- structureGltfs.forEach((g,i)=>{if(!g)return;const st=STRUCTURES[i];
+ // Un cuadro entre estructura y estructura (≈ 0,1 s cada una): todas juntas eran una sola tarea de ≈ 0,4 s que, con las
+ // islas incrustadas en el home, trababa también el scroll de esa página.
+ for(const [i,g] of structureGltfs.entries()){if(!g)continue;const st=STRUCTURES[i];await nextFrame();
   const s=placeIslandBase(g,terrain,ground.spawn,spec.viewAzimuth,savedPose(st,spec.id),{name:st.name,flag:st.flag,lamps:st.lamps,avoid:(x,z)=>structures.some(o=>o.s.blocks(x,z,1))});
-  if(!s.placed)console.warn(st.name+': sin lugar llano en esta isla');scene.add(s.group);structures.push({spec:st,s});});
+  if(!s.placed)console.warn(st.name+': sin lugar llano en esta isla');scene.add(s.group);structures.push({spec:st,s});}
  // Reflejo del agua más liviano: cada estructura se dibuja en él con su versión simplificada; las que están lejos del
  // agua (su reflejo no puede verse), ni eso. Se revisa al mover una estructura.
  const mirrorSwap=ground.ocean.mirrorSwap!,baseHide=mirrorSwap.hide.slice(),baseShow=mirrorSwap.show.slice();
@@ -185,9 +196,14 @@ async function main(){
  for(const o of structures){
   const edges:THREE.LineSegments[]=[];
   o.s.group.traverse(obj=>{if(!(obj instanceof THREE.Mesh))return;pickMeshes.push(obj);owners.set(obj,o.spec.id);});
+  // Contornos en un worker (src/island/bordes.ts): en la página eran ≈ 0,9 s en una sola tarea. Llegan en segundos,
+  // antes de que la escena sea interactiva; si ya hay una estación resaltada, el suyo aparece encendido.
   for(const mesh of pickMeshes.filter(m=>owners.get(m)===o.spec.id)){
-   const line=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,35),new THREE.LineBasicMaterial({color:0x6dc9ef,transparent:true,opacity:.8,depthWrite:false}));
-   line.visible=false;line.renderOrder=3;mesh.add(line);edges.push(line);
+   void bordesEnSegundoPlano(mesh.geometry,35).then(geometry=>{
+    if(disposed){geometry.dispose();return;}
+    const line=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:0x6dc9ef,transparent:true,opacity:.8,depthWrite:false}));
+    line.visible=hovered===o.spec.id;line.renderOrder=3;mesh.add(line);edges.push(line);
+   });
   }
   outlines.set(o.spec.id,edges);
  }
@@ -365,6 +381,8 @@ async function main(){
  // Dos variantes de cada material: la pantalla y el reflejo del agua (un render target: sin tone mapping ni sRGB).
  // Se compilan las dos ahora, en paralelo; si no, la del reflejo congelaba el primer cuadro (~3 s, medido).
  // las versiones simplificadas del reflejo están ocultas: se muestran solo para compilarlas con la variante del reflejo
+ // Reflejos simplificados de las estructuras: se calculan en un worker mientras corre todo lo anterior.
+ await Promise.all(structures.map(o=>o.s.mirrorListo));updateMirrorList();
  for(const o of structures)if(o.s.mirror)o.s.mirror.low.visible=true;
  const mirrorProbe=new THREE.WebGLRenderTarget(1,1);renderer.setRenderTarget(mirrorProbe);
  const compileMirror=renderer.compileAsync(scene,camera);renderer.setRenderTarget(null);
@@ -372,6 +390,13 @@ async function main(){
  await Promise.all([compileMirror,renderer.compileAsync(scene,camera)]).catch(()=>{});
  // Primer dibujo fuera de pantalla (todo descartado por el revelado): sube texturas y geometría y arma la sombra y el
  // reflejo (~0,35 s, medido) con la malla todavía en pantalla. Si no, ese tirón caía en el primer cuadro del revelado.
+ // Antes, las texturas se suben a la GPU de a una por cuadro (la más grande, la del relieve, ≈ 1281² con mipmaps): si
+ // no, todas caían en este dibujo y congelaban la animación del armado del terreno.
+ {const texturas=new Set<THREE.Texture>();const juntar=(v:unknown)=>{if(v instanceof THREE.Texture&&!(v as THREE.Texture&{isRenderTargetTexture?:boolean}).isRenderTargetTexture)texturas.add(v);};
+  scene.traverse(o=>{const mats=(o as THREE.Mesh).material;if(!mats)return;for(const m of Array.isArray(mats)?mats:[mats]){for(const v of Object.values(m))juntar(v);const u=(m as THREE.ShaderMaterial).uniforms;if(u)for(const x of Object.values(u))juntar(x?.value);}});
+  for(const u of Object.values(ground.uniforms))juntar((u as THREE.IUniform).value);
+  for(const t of texturas){renderer.initTexture(t);await nextFrame();}}
+ 
  renderer.setRenderTarget(mirrorProbe);renderer.render(scene,camera);renderer.setRenderTarget(null);mirrorProbe.dispose();await nextFrame();
  const clock=new THREE.Clock();const resize=()=>{fitCamera();renderer.setSize(innerWidth,innerHeight);snowParticles.setViewport(renderer.domElement.height,camera.fov);};window.addEventListener('resize',resize);
  let simTime=0;
@@ -381,7 +406,15 @@ async function main(){
   move(dt);followCamera(dt);updateStations();updateProximity();snowParticles.update(dt,(x,z)=>ground.height(x,z));ground.update(simTime);for(const o of structures)o.s.update(simTime);ground.flush(renderer);renderer.render(scene,camera);
  }
  if(import.meta.env.DEV)Object.assign((window as unknown as {antarisLab:object}).antarisLab,{tick,scene});
- renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(document.hidden||embedPausado)return;
+ // Activa/inactiva (ver embedActiva): cambia la densidad de píxeles y se redibuja enseguida (cambiar el tamaño del
+ // lienzo lo borra y, si estuviera pausada, quedaría vacía).
+ alCambiarActiva=()=>{renderer.setPixelRatio(densidad());renderer.setSize(innerWidth,innerHeight);snowParticles.setViewport(renderer.domElement.height,camera.fov);if(!document.hidden)renderer.render(scene,camera);};
+ if(renderer.getPixelRatio()!==densidad())alCambiarActiva(); // por si la activaron mientras cargaba
+ let acumulado=0;
+ renderer.setAnimationLoop(()=>{const delta=clock.getDelta();if(document.hidden||embedPausado){acumulado=0;return;}
+ // Sin activar: un cuadro de cada dos (30 por segundo), con el tiempo acumulado para que la animación siga a velocidad real.
+ if(!embedActiva){acumulado+=delta;if(acumulado<1/30-.004)return;}else acumulado=delta;
+ const dt=Math.min(acumulado,.05);acumulado=0;
  tick(dt);
  perfFrames++;const elapsed=performance.now()-perfStarted;if(elapsed>=2000){perfLabel.textContent=Math.round(perfFrames*1000/elapsed)+' FPS · '+renderer.info.render.triangles.toLocaleString('es-AR')+' triángulos · '+renderer.info.render.calls+' llamadas · huellas CPU '+(ground.cpuMs/perfFrames).toFixed(2)+' ms/cuadro';perfStarted=performance.now();perfFrames=0;ground.cpuMs=0;}});status.hidden=true;
  construction.finish(scene,()=>{}).then(()=>{preloading=false;});

@@ -234,7 +234,9 @@ export function createOcean(o: { radius: number; sun: THREE.Vector3; mobile: boo
  * Texturas de costa para el agua, desde la distancia con signo a la costa de la isla (m, + tierra; grilla n × n que
  * cubre ±half). Fuera de la grilla todo es mar: la distancia sigue creciendo desde el borde.
  */
-export function oceanShore(sdf: Float32Array, n: number, half: number, scale: number, margin = 40): OceanShore {
+/** Datos de oceanShore (cálculo puro): también corre en el worker de la isla (island/island-worker.ts). */
+export interface OceanShoreData { shore: Uint8Array; S: number; shoreCrop: number; foam: Uint8Array; F: number; foamCrop: number }
+export function oceanShoreData(sdf: Float32Array, n: number, half: number, scale: number, margin = 40): OceanShoreData {
   const at = coastDistanceSampler(sdf, n, half);
   const S = 256, shoreCrop = 2 * (half + margin), shore = new Uint8Array(S * S * 4);
   const nearM = SHORE_M / scale, farM = FAR_SHORE_M / scale;
@@ -246,6 +248,11 @@ export function oceanShore(sdf: Float32Array, n: number, half: number, scale: nu
   const F = 1024, foam = new Uint8Array(F * F), foamCrop = 2 * half;
   for (let r = 0; r < F; r++) for (let c = 0; c < F; c++)
     foam[r * F + c] = Math.round(Math.min(255, Math.max(0, at(((c + 0.5) / F - 0.5) * foamCrop, ((r + 0.5) / F - 0.5) * foamCrop) * scale * 8 + 128)));
+  return { shore, S, shoreCrop, foam, F, foamCrop };
+}
+/** `datos`: los de oceanShoreData() ya calculados (en el worker); si no, se calculan acá. */
+export function oceanShore(sdf: Float32Array, n: number, half: number, scale: number, margin = 40, datos?: OceanShoreData): OceanShore {
+  const { shore, S, shoreCrop, foam, F, foamCrop } = datos ?? oceanShoreData(sdf, n, half, scale, margin);
   const tex = (data: Uint8Array, size: number, format: THREE.PixelFormat) => {
     const t = new THREE.DataTexture(data, size, size, format);
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true;

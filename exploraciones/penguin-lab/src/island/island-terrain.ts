@@ -518,6 +518,8 @@ export function upsample(coarse: Float32Array, m: number, factor: number) {
 }
 
 // ─── Terreno de la escena ────────────────────────────────────────────────────
+export interface IslandTerrainData { n: number; half: number; cell: number; coarseN: number; iceN: number; erosionMs: number; heights: Float32Array; iceGrid: Float32Array; coarse: Float32Array }
+
 export class IslandTerrain {
   /** Alturas en la grilla fina (n × n, 2,7 cm con los valores por defecto). */
   readonly heights: Float32Array;
@@ -542,6 +544,14 @@ export class IslandTerrain {
     const mesh = upsample(island.heights, this.coarseN, 2);
     this.iceGrid = upsample(island.ice, this.coarseN, 2).map((v) => clamp(v, 0, 1));
     this.heights = upsample(mesh, this.iceN, 4);
+  }
+  /** Lo generado, para pasarlo entre hilos (island-worker.ts) sin volver a generar. */
+  toData(): IslandTerrainData {
+    return { n: this.n, half: this.half, cell: this.cell, coarseN: this.coarseN, iceN: this.iceN, erosionMs: this.erosionMs, heights: this.heights, iceGrid: this.iceGrid, coarse: this.coarse };
+  }
+  /** Rearma el terreno con datos ya generados (en un worker): mismas alturas, sin repetir la erosión. */
+  static fromData(spec: IslandSpec, d: IslandTerrainData): IslandTerrain {
+    return Object.assign(Object.create(IslandTerrain.prototype) as IslandTerrain, { spec, seaY: SEA_Y, ...d });
   }
   private bilinear(grid: Float32Array, n: number, x: number, z: number) {
     const cell = (this.half * 2) / (n - 1), gx = clamp((x + this.half) / cell, 0, n - 1), gz = clamp((z + this.half) / cell, 0, n - 1);

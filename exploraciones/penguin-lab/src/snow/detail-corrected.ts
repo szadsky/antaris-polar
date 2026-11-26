@@ -12,8 +12,8 @@ import * as THREE from "three";
  */
 let tex: THREE.DataTexture | null = null;
 
-export function detailTextureCorrected() {
-  if (tex) return tex;
+/** Datos RGBA8 (512²) del mapa corregido: cálculo puro, también corre en el worker de la isla (island/island-worker.ts). */
+export function detailTextureCorrectedData(): Uint8Array {
   const N = 512;
   const value = (cells: number, seed: number) => {
     const g = new Float32Array(cells * cells);
@@ -67,7 +67,13 @@ export function detailTextureCorrected() {
   };
   normalInto(rock, 60, 0); // formas grandes: gradiente bajo por píxel → factor alto para que se lean
   normalInto(snow, 14, 2);
+  return data;
+}
 
+/** `datos`: los de detailTextureCorrectedData() ya calculados (en el worker); si no, se calculan acá. */
+export function detailTextureCorrected(datos?: Uint8Array) {
+  if (tex) return tex;
+  const N = 512, data = datos ?? detailTextureCorrectedData();
   tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.generateMipmaps = true;

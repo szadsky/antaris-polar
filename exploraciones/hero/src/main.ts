@@ -1,3 +1,5 @@
+import { montarIconos } from './iconos';
+montarIconos(); // íconos del HTML (Heroicons, src/iconos.ts)
 import { mountWeather } from './weather';
 mountWeather();
 import { mountDeviceParallax } from './device-parallax';
@@ -125,9 +127,13 @@ async function start() {
 
   // ── Encuadre: «cover» de la imagen de referencia, con recorte centrado en el pingüino en pantallas angostas ──
   let vw = 0, vh = 0;
+  // Con el hero cubierto del todo por la escarcha se dibuja un solo cuadro de color y después nada (ver el bucle).
+  // Cambiar el tamaño borra el canvas: hay que volver a dibujarlo.
+  let cubiertoListo = false;
   const resize = () => {
     // Con el hero en 0 px (pestaña o panel oculto, cambio de tamaño en curso) no hay encuadre posible: se espera al siguiente.
     if (hero.clientWidth === 0 || hero.clientHeight === 0) return;
+    cubiertoListo = false;
     vw = hero.clientWidth; vh = hero.clientHeight;
     renderer.setSize(vw, vh, false);
     const s = Math.max(vw / IMG.w, vh / IMG.h), fw = IMG.w * s, fh = IMG.h * s;
@@ -174,7 +180,7 @@ async function start() {
       const m = getComputedStyle(el).backgroundColor.match(/rgba?\(([^)]+)\)/);
       if (!m) continue;
       const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
-      if (a > 0) { frost.setColor(r / 255, g / 255, b / 255); return; }
+      if (a > 0) { frost.setColor(r / 255, g / 255, b / 255); cubiertoListo = false; return; }
     }
   };
   leerColorSeccion();
@@ -285,12 +291,22 @@ async function start() {
       if (!Number.isFinite(current.x) || !Number.isFinite(current.y)) { current.set(0, 0); target.set(0, 0); }
       if (!Number.isFinite(scrollCur)) scrollCur = 0;
     }
+    // Progreso que se ve: el del scroll o, al cargar, el de la entrada (el mayor de los dos).
+    const pVista = Math.max(frostCur, entrada());
+    // Rendimiento: al final del recorrido de la transición la escarcha tapa todo el hero con el color de la sección y la
+    // escena no se ve, pero se seguía dibujando entera (≈ 20 ms por cuadro a 1920 × 1080) mientras se scrollea el
+    // recorrido encima. Ahora se dibuja un cuadro de ese color y después nada hasta que el progreso baje: el canvas
+    // conserva el último cuadro. No aplica a la entrada al cargar: esos cuadros compilan los shaders bajo la escarcha.
+    if (cuadrosDibujados >= 3 && frostCur >= entrada() && frost.cubre(escarchaVisible(pVista))) {
+      if (!cubiertoListo) { frost.render(escarchaVisible(pVista), still() ? 0 : t); cubiertoListo = true; }
+      fadeCopy(pVista);
+      return;
+    }
+    cubiertoListo = false;
     applyCamera();
     if (!still()) { penguin.update(dt); water.time(t); }
     else if (firstFrame) { penguin.update(0); }
     renderer.render(scene, camera);
-    // Progreso que se ve: el del scroll o, al cargar, el de la entrada (el mayor de los dos).
-    const pVista = Math.max(frostCur, entrada());
     // Velos siempre; en transición también título y bajada. Todo antes de la escarcha, que los tapa con la escena.
     textoEscena.render(pVista > EN_TRANSICION);
     // Máscara de transición sobre el cuadro (en reposo, solo el borde). Con «reducir movimiento» sigue al scroll, quieta.

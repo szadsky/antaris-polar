@@ -409,6 +409,27 @@ Diferencia media por zona (0–255, promedio de |ΔR|, |ΔG|, |ΔB|):
 **Calidad adaptativa:** si la mediana de 120 cuadros pasa de 22 ms, la resolución interna baja 0,25 por paso, hasta
 0,75. En pantallas táctiles el máximo es dpr 1,5; en escritorio, 1,75.
 
+**Scroll del home (26/11/2026).** El scroll se trababa por cuatro causas medidas. Los arreglos no cambian el diseño:
+
+| Causa (medida) | Arreglo |
+| --- | --- |
+| Escarcha: copiaba y redibujaba la pantalla entera en cada cuadro (5,1 ms en reposo, contando la resolución del MSAA) | `frost.ts`: solo copia y dibuja las franjas del borde que la máscara toca; con la escarcha completa, dibuja una vez y reusa la imagen. El resultado es idéntico píxel a píxel (12 posiciones comparadas). Bajó a 3,9 ms. |
+| Con la escarcha tapando todo, igual se dibujaba la escena del hero (≈ 15 ms a 1920 px) | `main.ts`: si la escarcha cubre el hero, no se dibuja la escena (`cubiertoListo`). |
+| Al cargar las islas (iframe del mismo origen, mismo hilo que el home) había tareas de 0,4–1 s durante el scroll; la más larga eran los contornos (`EdgesGeometry`, ≈ 0,9 s) | `islas.ts` crea el iframe cuando la página queda quieta (o al entrar en vista). Los contornos se calculan en un worker (`penguin-lab/src/island/bordes.ts`), con un resultado idéntico (12 de 12 mallas). |
+| Con las islas en vista, la escena de las islas saturaba la GPU (CPU ≈ 1,4 ms por cuadro, GPU ≈ 30–37 ms a 1920 × 880 con densidad 1,25). El home esperaba a la GPU y aparecían cuadros de 80–305 ms (Long Animation Frames en `menu-*.js`) | `islas.ts` pausa las islas mientras la página scrollea y las reanuda 180 ms después del último scroll. Sin activar, las islas dibujan a 30 cuadros/s y con densidad 1 (`menu-main.ts`, mensajes `antaris:activa` e `antaris:inactiva`). Al activarlas o expandirlas vuelven a 60 cuadros/s y a densidad mín(dpr, 1,5). |
+
+GPU de la escena de las islas, a 1920 × 880 (sincrónico, con lectura de 1 píxel para esperar a la GPU):
+
+| | Antes | Ahora (sin activar) |
+| --- | --- | --- |
+| Tiempo por cuadro | 37 ms (2400 × 1100) | 30,1 ms (1920 × 880) |
+| Cuadros por segundo pedidos | 60 | 30 |
+| Mientras la página scrollea | dibuja | pausada (0 ms) |
+
+Pendiente: medir el scroll en tiempo real con el navegador visible, comparando antes y después. Con el panel oculto, el
+navegador limita rAF a ≈ 0,5 cuadros/s y esos números no sirven. También queda la tarea de `IslandTerrain` al cargar
+las islas (≈ 0,41–0,48 s), que necesita un cambio más profundo en penguin-lab.
+
 **No medido:** un celular real, red lenta y FPS de un equipo sin GPU dedicada que no sea este. La vista de celular se
 probó solo en emulación.
 
@@ -441,5 +462,9 @@ probó solo en emulación.
 - Geist (Vercel) e IBM Plex Mono (IBM): SIL OFL 1.1, servidas desde el sitio con @fontsource
   (`public/LICENSES/OFL-1.1-Geist.txt`, `public/LICENSES/OFL-1.1-IBM-Plex-Mono.txt`).
 - three.js: MIT (`public/LICENSES/THREE.txt`), incluido `Water` y `waternormals.jpg`.
+- Íconos: [Heroicons](https://github.com/tailwindlabs/heroicons) 2.2.0 (Tailwind Labs), MIT
+  (`public/LICENSES/MIT-Heroicons.txt`). Se usan desde `src/iconos.ts`: `icono('chevron-right', { tam: 20 })` devuelve
+  el SVG y, en el HTML, `<span data-icono="chevron-down" data-tam="16">` se reemplaza al cargar. Para sumar uno, se
+  importa desde `heroicons/24/outline/<nombre>.svg?raw` y se agrega a `ICONOS`.
 - Capas de la ilustración: zip entregado por el equipo (`fuente/LEEME.txt`). Falta documentar su autoría y si se generó
   con IA antes de publicarla.

@@ -7,6 +7,7 @@ import './secciones.css';
 import './mascara-modelo.css';
 import { PAGINAS, type Pagina, type Paper, type Tarjeta } from './contenido';
 import { mountModelo } from './modelo';
+import { icono } from '../iconos';
 
 /**
  * Páginas interiores Noticias e Investigaciones (Figma «Gamezone · david», nodo 2529:5): hero con el título a la
@@ -110,9 +111,7 @@ function creditosAgrupados(tarjetas: Tarjeta[]): HTMLElement[] {
   return [creditos];
 }
 
-const CHEVRON_ATRAS = 'M14 17.6538L8.3463 12L14 6.3463L15.0538 7.4L10.4538 12L15.0538 16.6L14 17.6538Z';
-const CHEVRON_ADELANTE = 'M12.9463 12L8.3463 7.4L9.4 6.3463L15.0538 12L9.4 17.6538L8.3463 16.6L12.9463 12Z';
-const icono = (d: string) => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+// Flechas: Heroicons (src/iconos.ts), a 20 px para conservar el tamaño visual de las anteriores.
 
 function seccion(titulo: string, tarjetas: Tarjeta[], n: number) {
   const s = el('section', 'sec-carrusel');
@@ -121,8 +120,8 @@ function seccion(titulo: string, tarjetas: Tarjeta[], n: number) {
   const cab = el('div', 'sec-carrusel__cab');
   const h2 = el('h2', 'sec-carrusel__titulo', titulo); h2.id = hId;
   const flechas = el('div', 'sec-flechas');
-  const atras = el('button', 'sec-flecha'); atras.type = 'button'; atras.innerHTML = icono(CHEVRON_ATRAS); atras.setAttribute('aria-label', `Anteriores de ${titulo}`);
-  const adelante = el('button', 'sec-flecha'); adelante.type = 'button'; adelante.innerHTML = icono(CHEVRON_ADELANTE); adelante.setAttribute('aria-label', `Siguientes de ${titulo}`);
+  const atras = el('button', 'sec-flecha'); atras.type = 'button'; atras.innerHTML = icono('chevron-left', { tam: 20 }); atras.setAttribute('aria-label', `Anteriores de ${titulo}`);
+  const adelante = el('button', 'sec-flecha'); adelante.type = 'button'; adelante.innerHTML = icono('chevron-right', { tam: 20 }); adelante.setAttribute('aria-label', `Siguientes de ${titulo}`);
   flechas.append(atras, el('span', 'sec-flechas__sep'), adelante);
   cab.append(h2, flechas);
 
@@ -173,7 +172,7 @@ function listaPapers(papers: Paper[], textoTitulo: string, id: string, descripci
     const publicacion = el('div', 'sec-paper__publicacion');
     const fecha = el('time', '', String(paper.anio)); fecha.dateTime = String(paper.anio);
     publicacion.append(el('span', 'sec-paper__etiqueta', 'Publicación'), el('p', '', paper.revista), fecha);
-    const flecha = el('span', 'sec-paper__flecha'); flecha.setAttribute('aria-hidden', 'true'); flecha.innerHTML = icono(CHEVRON_ADELANTE);
+    const flecha = el('span', 'sec-paper__flecha'); flecha.setAttribute('aria-hidden', 'true'); flecha.innerHTML = icono('chevron-right', { tam: 20 });
     link.append(principal, autores, publicacion, flecha); li.append(link); lista.append(li);
   }
   section.append(titulo);
@@ -285,5 +284,5 @@ function observarTextos(raiz: HTMLElement) {
 }
 const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)');
 
-// Al final: armar() usa las constantes de arriba (icono, CHEVRON_*), que recién existen después de declararse.
+// Al final: armar() usa las constantes de arriba, que recién existen después de declararse.
 if (main) { armar(main, PAGINAS[id]); observarTextos(main); }

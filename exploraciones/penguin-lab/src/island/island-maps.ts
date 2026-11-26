@@ -74,6 +74,19 @@ export function lightTexelWorld(t: IslandTerrain, size: number, j: number) { ret
 /** Lado de la textura de luz: ~14,5 cm por texel, nunca menos de 256 (sombra, orilla, curvatura y hielo). */
 export function lightSizeFor(t: IslandTerrain) { return Math.max(256, Math.round((t.half * 2) / 0.145 / 32) * 32); }
 
+/** Cadena de mipmaps en CPU de una textura RGBA8 cuadrada (tamaños de WebGL 2: floor(n / 2) por nivel), sin el nivel 0. */
+export function mipChain(surface: Uint8Array, n: number): { mips: Uint8Array[]; sizes: number[] } {
+  const mips: Uint8Array[] = [], sizes: number[] = [];
+  let below = surface, bs = n;
+  for (let size = n >> 1; size >= 1; size >>= 1) {
+    const data = new Uint8Array(size * size * 4);
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) for (let k = 0; k < 4; k++)
+      data[(r * size + c) * 4 + k] = (below[((2 * r) * bs + 2 * c) * 4 + k] + below[((2 * r) * bs + 2 * c + 1) * 4 + k] + below[((2 * r + 1) * bs + 2 * c) * 4 + k] + below[((2 * r + 1) * bs + 2 * c + 1) * 4 + k] + 2) >> 2;
+    mips.push(data); sizes.push(size); below = data; bs = size;
+  }
+  return { mips, sizes };
+}
+
 export function buildIslandMaps(t: IslandTerrain, sun: [number, number, number], lightSize = lightSizeFor(t)): IslandMaps {
   const n = t.n, surface = new Uint8Array(n * n * 4), sdf = coastDistance(t), h = t.heights, k = 1 / (2 * t.cell);
   // Mismo cálculo que writeSurfaceTexel, sin funciones por texel (≈ 1 millón de texeles).

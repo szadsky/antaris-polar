@@ -3,6 +3,8 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { IslandTerrain } from './island-terrain';
 import { createFlag } from './flag';
 import { addLamps, type LampSpec } from './lamps';
+import { datosReflejo, type SalidaReflejo } from './reflejo-datos';
+import type { PedidoReflejo, RespuestaReflejo } from './reflejo-worker';
 
 /**
  * Estructuras antárticas (modelos 3D decorativos: base, estación de comunicaciones, antena parabólica, vehículo oruga) apoyadas en la isla de práctica.
@@ -75,7 +77,9 @@ export function placeIslandBase(gltf: GLTF, t: IslandTerrain, home: { x: number;
   group.add(inner);
   const flag = o.flag ? swapFlag(model, o.flag) : null;
   const lamps = o.lamps ? addLamps(model, o.lamps) : null;
-  const mirrorProxy = lowPolyProxy(model);
+  // El reflejo simplificado llega después (worker): `mirror` es null hasta entonces y `mirrorListo` avisa.
+  let mirrorProxy: Reflejo | null = null;
+  const mirrorListo = lowPolyProxy(model).then((r) => { mirrorProxy = r; });
 
   const cur: BasePose = { x: 0, z: 0, yaw: 0, height: pose.height };
   let halfW = 0, halfD = 0;
@@ -124,7 +128,8 @@ export function placeIslandBase(gltf: GLTF, t: IslandTerrain, home: { x: number;
   return {
     group, model, name: o.name, get placed() { return placed; },
     /** Para el reflejo del agua: la malla completa se oculta y se muestra la simplificada. */
-    mirror: mirrorProxy,
+    get mirror() { return mirrorProxy; },
+    mirrorListo,
     pose: () => ({ ...cur }),
     /** Anima lo que se mueve (la bandera, los faroles). */
     update(t: number) { flag?.update(t); lamps?.update(t); },
@@ -211,7 +216,25 @@ function swapFlag(model: THREE.Object3D, f: FlagSwap) {
  * partes distintas del mapa, se revolvían. Con el oleaje y a 512 px, el reflejo no deja ver la diferencia y el segundo
  * dibujo cuesta una fracción.
  */
-function lowPolyProxy(model: THREE.Object3D, cells = 34) {
+type Reflejo = { full: THREE.Object3D; low: THREE.Object3D; triangles: number };
+/**
+ * Versión simplificada para el reflejo del agua (reflejo-datos.ts). Se calcula en un worker (reflejo-worker.ts): en la
+ * página costaba ≈ 60 ms por estructura (medido) y congelaba la animación del armado del terreno. Mismas entradas y el
+ * mismo cálculo, así que la malla es idéntica; si el worker no está, se calcula acá.
+ */
+let trabajadorReflejo: Worker | null | undefined;
+let siguienteReflejo = 0;
+const pendientesReflejo = new Map<number, (s: SalidaReflejo | null) => void>();
+function workerReflejo(): Worker | null {
+  if (trabajadorReflejo !== undefined) return trabajadorReflejo;
+  try {
+    trabajadorReflejo = new Worker(new URL('./reflejo-worker.ts', import.meta.url), { type: 'module' });
+    trabajadorReflejo.onmessage = (e: MessageEvent<RespuestaReflejo>) => { pendientesReflejo.get(e.data.id)?.(e.data.salida); pendientesReflejo.delete(e.data.id); };
+    trabajadorReflejo.onerror = (ev) => { ev.preventDefault(); for (const r of pendientesReflejo.values()) r(null); pendientesReflejo.clear(); trabajadorReflejo?.terminate(); trabajadorReflejo = null; };
+  } catch { trabajadorReflejo = null; }
+  return trabajadorReflejo;
+}
+async function lowPolyProxy(model: THREE.Object3D, cells = 34): Promise<Reflejo | null> {
   let mesh: THREE.Mesh | null = null;
   model.traverse((m) => { if (!mesh && m instanceof THREE.Mesh) mesh = m; });
   if (!mesh) return null;
@@ -219,39 +242,40 @@ function lowPolyProxy(model: THREE.Object3D, cells = 34) {
   if (!index) return null;
   // color de la textura (una lectura, en lineal: el material Lambert trabaja en lineal)
   const img = (m.material as THREE.MeshStandardMaterial).map?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
-  let data: Uint8ClampedArray | null = null, W = 0, H = 0;
-  if (img && uv) { const c = document.createElement('canvas'); W = c.width = img.width; H = c.height = img.height; const ctx = c.getContext('2d', { willReadFrequently: true })!; ctx.drawImage(img, 0, 0); data = ctx.getImageData(0, 0, W, H).data; }
-  const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
   g.computeBoundingBox();
   const bb = g.boundingBox!, size = bb.getSize(new THREE.Vector3()), step = Math.max(size.x, size.y, size.z) / cells;
-  const cellOf = new Map<string, number>(), acc: number[] = [], col: number[] = [], count: number[] = [];
-  const v = new THREE.Vector3();
-  const id = (i: number) => {
-    v.fromBufferAttribute(pos, i);
-    const k = Math.floor((v.x - bb.min.x) / step) + ',' + Math.floor((v.y - bb.min.y) / step) + ',' + Math.floor((v.z - bb.min.z) / step);
-    let c = cellOf.get(k);
-    if (c === undefined) { c = count.length; cellOf.set(k, c); count.push(0); acc.push(0, 0, 0); col.push(0, 0, 0); }
-    acc[c * 3] += v.x; acc[c * 3 + 1] += v.y; acc[c * 3 + 2] += v.z; count[c]++;
-    if (data && uv) {
-      const o = (Math.min(H - 1, Math.max(0, Math.floor(uv.getY(i) * H))) * W + Math.min(W - 1, Math.max(0, Math.floor(uv.getX(i) * W)))) * 4;
-      col[c * 3] += lin(data[o]); col[c * 3 + 1] += lin(data[o + 1]); col[c * 3 + 2] += lin(data[o + 2]);
-    } else { col[c * 3] += 0.8; col[c * 3 + 1] += 0.8; col[c * 3 + 2] += 0.8; }
-    return c;
+  // Como las lee three (getX…): también si vienen cuantizadas o intercaladas.
+  const P64 = new Float64Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) { P64[i * 3] = pos.getX(i); P64[i * 3 + 1] = pos.getY(i); P64[i * 3 + 2] = pos.getZ(i); }
+  let UV: Float64Array | null = null;
+  if (uv) { UV = new Float64Array(uv.count * 2); for (let i = 0; i < uv.count; i++) { UV[i * 2] = uv.getX(i); UV[i * 2 + 1] = uv.getY(i); } }
+  const I = new Uint32Array(index.count); for (let i = 0; i < index.count; i++) I[i] = index.getX(i);
+  const entrada = { pos: P64, uv: UV, index: I, min: [bb.min.x, bb.min.y, bb.min.z] as [number, number, number], step };
+  const enEsteHilo = () => {
+    let pixeles: Uint8ClampedArray | null = null, W = 0, H = 0;
+    if (img && uv) { const c = document.createElement('canvas'); W = c.width = img.width; H = c.height = img.height; const ctx = c.getContext('2d', { willReadFrequently: true })!; ctx.drawImage(img, 0, 0); pixeles = ctx.getImageData(0, 0, W, H).data; }
+    return datosReflejo({ ...entrada, pixeles, W, H });
   };
-  const seen = new Set<string>(), idx: number[] = [];
-  for (let t = 0; t < index.count / 3; t++) {
-    const a = id(index.getX(t * 3)), b = id(index.getX(t * 3 + 1)), c = id(index.getX(t * 3 + 2));
-    if (a === b || b === c || a === c) continue;
-    const key = [a, b, c].sort((p, q) => p - q).join(',');
-    if (seen.has(key)) continue;
-    seen.add(key); idx.push(a, b, c);
+  let r: SalidaReflejo | null = null;
+  const w = workerReflejo();
+  if (w) {
+    try {
+      const imagen = img && uv ? await createImageBitmap(img as ImageBitmapSource) : null;
+      const id = ++siguienteReflejo;
+      r = await new Promise<SalidaReflejo | null>((ok) => {
+        pendientesReflejo.set(id, ok);
+        // Se copian (no se transfieren): si el worker falla, el cálculo de respaldo las necesita.
+        const t: Transferable[] = imagen ? [imagen] : [];
+        w.postMessage({ id, entrada, imagen } satisfies PedidoReflejo, t);
+      });
+    } catch { r = null; }
   }
-  const P: number[] = [], C: number[] = [];
-  for (let c = 0; c < count.length; c++) { const n = count[c]; P.push(acc[c * 3] / n, acc[c * 3 + 1] / n, acc[c * 3 + 2] / n); C.push(col[c * 3] / n, col[c * 3 + 1] / n, col[c * 3 + 2] / n); }
+  if (!r) r = enEsteHilo();
+  const { P, C, idx } = r;
   const proxy = new THREE.BufferGeometry();
   proxy.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   proxy.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  proxy.setIndex(idx); proxy.computeVertexNormals(); proxy.computeBoundingSphere();
+  proxy.setIndex(Array.from(idx)); proxy.computeVertexNormals(); proxy.computeBoundingSphere();
   const low = new THREE.Mesh(proxy, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   low.name = 'reflejo simplificado'; low.visible = false;
   low.position.copy(m.position); low.quaternion.copy(m.quaternion); low.scale.copy(m.scale);

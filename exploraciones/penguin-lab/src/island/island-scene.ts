@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { styleUniforms, stylizedMaterial } from '../snow/shaders';
-import { createOcean, oceanShore, coastDistanceSampler } from '../snow/ocean';
+import { createOcean, oceanShore, coastDistanceSampler, type OceanShoreData } from '../snow/ocean';
 import { createIslandIcebergs } from './island-icebergs';
 import { SnowFootprints } from '../snow-footprints';
 import { IslandTerrain, findSpawn, type IslandSpec } from './island-terrain';
-import { buildIslandMaps, writeSurfaceTexel, type IslandMaps } from './island-maps';
+import { buildIslandMaps, mipChain, writeSurfaceTexel, type IslandMaps } from './island-maps';
+
+/** Lo que se puede calcular antes, fuera del hilo principal (island/island-worker.ts): mismos resultados. */
+export interface IslandGroundPre { spawn: { x: number; z: number; yaw: number }; mips: Uint8Array[]; mipSizes: number[]; shore: OceanShoreData }
 
 /** Dirección hacia el sol (sin normalizar). La sombra del relieve se hornea con la misma dirección. */
 export const SUN_DIRECTION: [number, number, number] = [-3, 4.5, 3.5];
@@ -47,7 +50,7 @@ export class IslandGround {
   private readonly mipSizes: number[] = [];
   private pending: Region | null = null;
 
-  constructor(spec: IslandSpec, opts: { terrain?: IslandTerrain; maps?: IslandMaps; mobile?: boolean; maxAniso?: number } = {}) {
+  constructor(spec: IslandSpec, opts: { terrain?: IslandTerrain; maps?: IslandMaps; mobile?: boolean; maxAniso?: number; pre?: IslandGroundPre } = {}) {
     let start = performance.now();
     const t = (this.terrain = opts.terrain ?? new IslandTerrain(spec));
     const terrainMs = performance.now() - start;
@@ -55,7 +58,7 @@ export class IslandGround {
     const maps = opts.maps ?? buildIslandMaps(t, SUN_DIRECTION);
     const mapsMs = performance.now() - start;
     start = performance.now();
-    this.spawn = findSpawn(t);
+    this.spawn = opts.pre?.spawn ?? findSpawn(t);
     this.surface = maps.surface;
     const texture = (data: Uint8Array, size: number) => {
       const tex = new THREE.DataTexture(data, size, size);
@@ -68,12 +71,8 @@ export class IslandGround {
     this.surfaceTexture = texture(maps.surface, t.n);
     // Cadena de mipmaps en CPU (tamaños de WebGL 2: floor(n / 2) por nivel), para actualizar regiones.
     this.mips.push(maps.surface); this.mipSizes.push(t.n);
-    for (let size = t.n >> 1; size >= 1; size >>= 1) {
-      const below = this.mips[this.mips.length - 1], bs = this.mipSizes[this.mipSizes.length - 1], data = new Uint8Array(size * size * 4);
-      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) for (let k = 0; k < 4; k++)
-        data[(r * size + c) * 4 + k] = (below[((2 * r) * bs + 2 * c) * 4 + k] + below[((2 * r) * bs + 2 * c + 1) * 4 + k] + below[((2 * r + 1) * bs + 2 * c) * 4 + k] + below[((2 * r + 1) * bs + 2 * c + 1) * 4 + k] + 2) >> 2;
-      this.mips.push(data); this.mipSizes.push(size);
-    }
+    const chain = opts.pre ? { mips: opts.pre.mips, sizes: opts.pre.mipSizes } : mipChain(maps.surface, t.n);
+    this.mips.push(...chain.mips); this.mipSizes.push(...chain.sizes);
     const light = texture(maps.light, maps.lightSize);
     const materialStart = performance.now();
     // Genera (una sola vez) las texturas procedurales del material compartido: ruido y detalle.
@@ -161,7 +160,7 @@ export class IslandGround {
     // ── Agua ────────────────────────────────────────────────────────────────
     // La del visor de bases (reflejo planar, oleaje sedoso, color por distancia a la costa, espuma), a escala de isla.
     this.ocean = createOcean({ radius: 125, mirrorSwap: { hide: [ground], show: [reflection] as THREE.Object3D[] }, sun: new THREE.Vector3(...SUN_DIRECTION), mobile: !!opts.mobile, maxAniso: opts.maxAniso ?? 1,
-      scale: WATER_SCALE, shore: oceanShore(maps.sdf, t.n, t.half, WATER_SCALE) });
+      scale: WATER_SCALE, shore: oceanShore(maps.sdf, t.n, t.half, WATER_SCALE, 40, opts.pre?.shore) });
     this.ocean.mesh.position.y = t.seaY;
     this.group.add(this.ocean.mesh);
     // Icebergs del visor alrededor de la isla (decorativos, ubicación fija por isla).

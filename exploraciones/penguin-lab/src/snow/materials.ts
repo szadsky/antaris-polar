@@ -74,8 +74,8 @@ export function noiseTexture() {
  * Es detalle estilizado (interpretación): no proviene de REMA. Se aplica solo de cerca.
  */
 let detailTex: THREE.DataTexture | null = null;
-export function detailTexture() {
-  if (detailTex) return detailTex;
+/** Datos RGBA8 (512²) del mapa de detalle: cálculo puro, también corre en el worker de la isla (island/island-worker.ts). */
+export function detailTextureData(): Uint8Array {
   const N = 512;
   const value = (cells: number, seed: number) => {
     const g = new Float32Array(cells * cells);
@@ -127,6 +127,12 @@ export function detailTexture() {
   };
   normalInto(rock, 40, 0);
   normalInto(snow, 9, 2);
+  return data;
+}
+/** `datos`: los de detailTextureData() ya calculados (en el worker); si no, se calculan acá. */
+export function detailTexture(datos?: Uint8Array) {
+  if (detailTex) return detailTex;
+  const N = 512, data = datos ?? detailTextureData();
   detailTex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
   detailTex.wrapS = detailTex.wrapT = THREE.RepeatWrapping;
   detailTex.generateMipmaps = true;

@@ -62,13 +62,15 @@ export function mountIslas() {
     setActiva(true);avisar('antaris:sigue');
     marco.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   };
-  const avisar = (msg: 'antaris:pausa' | 'antaris:sigue') => {
+  const avisar = (msg: 'antaris:pausa' | 'antaris:sigue' | 'antaris:activa' | 'antaris:inactiva') => {
     // Mismo origen en el sitio armado; en desarrollo (otro puerto) no hace falta: el navegador ya frena los iframes de
     // otro origen fuera de pantalla.
     try { iframe?.contentWindow?.postMessage(msg, ORIGEN ? new URL(ORIGEN).origin : location.origin); } catch { /* sin acceso */ }
   };
   const setActiva = (on: boolean) => {
     marco.classList.toggle('activa', on);
+    // Sin activar, las islas dibujan livianas (30 cuadros/s y densidad 1, ver penguin-lab/src/menu-main.ts).
+    avisar(on || expanded ? 'antaris:activa' : 'antaris:inactiva');
     activar.hidden = on || !iframe;
     if (on && !mobile) iframe?.focus();
   };
@@ -104,13 +106,46 @@ export function mountIslas() {
   marco.addEventListener('click', (e) => { if (iframe && e.target === marco) {pick(e,true);setActiva(true);} });
 
   // Cerca (≈ 1 pantalla antes): crear el iframe. En vista: dibujar; fuera: pausar.
+  // Rendimiento: crear el iframe arranca otra escena 3D en el mismo hilo que el home (una tarea de ≈ 200 ms medida en el
+  // sitio armado). Al crearlo apenas la sección quedaba a una pantalla, ese bloqueo caía en medio del scroll del recorrido
+  // y la página se trababa. Ahora se espera a que la página quede quieta un momento (o a que la sección entre en vista).
+  let espera = 0;
+  const alMover = () => {
+    clearTimeout(espera);
+    espera = window.setTimeout(() => {
+      const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      if (ric) ric(cargarYa, { timeout: 600 }); else cargarYa();
+    }, 220);
+  };
+  const cargarYa = () => {
+    clearTimeout(espera);
+    removeEventListener('scroll', alMover);
+    cargar();
+  };
   if (!reduce) {
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) cargar(); }, { rootMargin: '100% 0px' }).observe(seccion);
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || iframe) return;
+      addEventListener('scroll', alMover, { passive: true });
+      alMover();
+    }, { rootMargin: '100% 0px' }).observe(seccion);
   }
+  // Rendimiento: la escena de las islas usa la misma GPU que el home y es pesada (≈ 28 ms de GPU por cuadro a 1920 px,
+  // medido; la CPU es ≈ 1,4 ms). Si dibuja mientras la página scrollea, satura la GPU y el hilo del home se bloquea
+  // esperándola (cuadros de 80–300 ms). Por eso, sin activar, se pausa mientras dura el scroll y sigue ~180 ms después.
+  let scrolleando = false, finScroll = 0;
+  const alScroll = () => {
+    if (!iframe || expanded || marco.classList.contains('activa')) return;
+    if (!scrolleando) { scrolleando = true; avisar('antaris:pausa'); }
+    clearTimeout(finScroll);
+    finScroll = window.setTimeout(() => { scrolleando = false; if (visible) avisar('antaris:sigue'); }, 180);
+  };
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
+    if (visible && !iframe && !reduce) cargarYa();
     document.documentElement.classList.toggle('explorando-islas',expanded&&visible);
-    avisar(visible ? 'antaris:sigue' : 'antaris:pausa');
+    if (visible) addEventListener('scroll', alScroll, { passive: true });
+    else { removeEventListener('scroll', alScroll); clearTimeout(finScroll); scrolleando = false; }
+    avisar(visible && !scrolleando ? 'antaris:sigue' : 'antaris:pausa');
     if (!visible){touch?.release();setActiva(false);}
   }).observe(marco);
 }

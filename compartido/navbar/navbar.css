@@ -40,18 +40,18 @@
 .site-nav-bar li { margin: 0; }
 
 .site-nav-bar .site-nav__brand {
-  font: 500 clamp(16px, 1vw, 20px)/1.2 var(--snb-fuente); color: #000; text-decoration: none; white-space: nowrap; letter-spacing: normal;
+  font: 500 clamp(16px, .94vw, 18px)/1.2 var(--snb-fuente); /* type kit: Sans 18 Medium (interlineado 1.2 por ser una línea) */ color: #000; text-decoration: none; white-space: nowrap; letter-spacing: -.01em;
 }
 .site-nav-bar .site-nav { position: relative; }
 .site-nav-bar .site-nav__list {
   position: relative; display: flex; align-items: center; gap: clamp(10px, .83vw, 16px);
-  padding: clamp(9px, .67vw, 13px) clamp(16px, 1.33vw, 26px); font-size: clamp(12px, .67vw, 14px);
+  padding: clamp(9px, .67vw, 13px) clamp(16px, 1.33vw, 26px); font-size: clamp(12px, .73vw, 14px); /* type kit: Sans 14 Medium */
   border-radius: clamp(11px, .67vw, 13px); background: var(--snb-fondo); box-shadow: var(--snb-sombra), var(--snb-sombra-int);
 }
 .site-nav-bar .site-nav__list > li { display: flex; align-items: center; gap: clamp(10px, .83vw, 16px); }
 .site-nav-bar .site-nav__sep { display: block; width: 1px; height: 1em; }
 .site-nav-bar .site-nav__list a, .site-nav-bar .site-nav__pronto, .site-nav-bar .site-nav__sub-toggle {
-  all: unset; box-sizing: border-box; position: relative; font: 500 1em/1 var(--snb-fuente); color: var(--snb-texto);
+  all: unset; box-sizing: border-box; position: relative; font: 500 1em/1 var(--snb-fuente); letter-spacing: .01em; color: var(--snb-texto);
   white-space: nowrap; cursor: pointer;
 }
 .site-nav-bar .site-nav__pronto { cursor: default; }

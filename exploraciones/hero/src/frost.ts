@@ -21,6 +21,11 @@ export interface Frost {
   setBorde(radio: number, fundido: number): void;
   /** Distancia normalizada del frente sin ruido (1 = bordes, 0 = centro): para apagar los textos que va cubriendo. */
   edgeAt(progress: number): number;
+  /**
+   * true si con este progreso la máscara cubre todo el cuadro con el color de la sección, sea cual sea el ruido: la escena
+   * de abajo no se ve y no hace falta dibujarla (main.ts deja de dibujar hasta que el progreso baje).
+   */
+  cubre(progress: number): boolean;
   dispose(): void;
 }
 
@@ -60,9 +65,6 @@ const fragmentShader = /* glsl */ `
     float reach = uP * ${REACH.toFixed(2)};
     // Borde orgánico: ruido de baja frecuencia, que crece al empezar y se calma al final (sin huecos con progreso 1).
     float amp = min(reach * 2.5, 1.0) * (1.0 - 0.8 * smoothstep(0.7, 1.0, uP));
-    float wob = fbm(qa * 1.3 + vec2(uTime * 0.05, -uTime * 0.04)) - 0.5;
-    float edge = 1.0 - reach + wob * 0.32 * amp;
-    float d = s - edge;                                  // > 0: adentro de la máscara
 
     // Borde del recuadro (esquinas redondeadas del CSS): la escarcha llega siempre al color final justo en el contorno,
     // así el recorte del navegador no se ve como una línea. Antes del contorno, una franja ancha y difusa con el mismo
@@ -70,6 +72,14 @@ const fragmentShader = /* glsl */ `
     vec2 px = uv * uRes;
     vec2 qb = abs(px - 0.5 * uRes) - (0.5 * uRes - uRadio);
     float adentro = -(length(max(qb, 0.0)) + min(max(qb.x, qb.y), 0.0) - uRadio); // px hacia adentro del contorno
+
+    // Atajo (rendimiento): fbm() vale 0…1, así que wob está en [−0,5, 0,5]. Si ni con el ruido más desfavorable el frente
+    // ni el borde llegan a este píxel, el resultado es el mismo «sin tocar» de abajo, sin calcular el ruido.
+    if (s - (1.0 - reach - 0.16 * amp) < -0.02 && adentro >= 1.3 * uFundido) { gl_FragColor = vec4(0.0); return; }
+
+    float wob = fbm(qa * 1.3 + vec2(uTime * 0.05, -uTime * 0.04)) - 0.5;
+    float edge = 1.0 - reach + wob * 0.32 * amp;
+    float d = s - edge;                                  // > 0: adentro de la máscara
     float borde = 1.0 - smoothstep(0.0, uFundido, adentro + wob * uFundido * 0.6);
 
     if (d < -0.02 && borde <= 0.0) { gl_FragColor = vec4(0.0); return; } // todavía sin tocar
@@ -122,9 +132,55 @@ export function createFrost(renderer: THREE.WebGLRenderer): Frost {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const size = new THREE.Vector2();
   const bordeCss = { radio: 0, fundido: 0 };
+  const gl = renderer.getContext();
+  let texLista = false; // la textura ya tiene memoria en la GPU (primera copia completa hecha)
+
+  /** Lo mismo que el shader, sin el ruido: amplitud del borde orgánico y extremos del frente. */
+  const frente = (p: number) => {
+    const reach = p * REACH;
+    const k = Math.min(1, Math.max(0, (p - 0.7) / 0.3));
+    const amp = Math.min(reach * 2.5, 1) * (1 - 0.8 * k * k * (3 - 2 * k));
+    const wob = 0.16 * amp; // |wob × 0,32 × amp| ≤ 0,16 × amp (fbm vale 0…1)
+    return { min: 1 - reach - wob, max: 1 - reach + wob };
+  };
+  // m = smoothstep(−0,02, FEATHER, d) > 0,995 (color final puro) cuando d > −0,02 + (FEATHER + 0,02) × 0,9592.
+  const D_LLENO = -0.02 + (FEATHER + 0.02) * 0.9592 + 0.005;
+  const cubre = (p: number) => -frente(p).max > D_LLENO; // el centro (s = 0) es el último en cubrirse
+
+  /**
+   * Rectángulo central (píxeles del buffer, origen abajo a la izquierda) que la máscara seguro no toca con este progreso,
+   * o null. s (la distancia «superelipse» del shader) es ≤ 2^(1/6) × max(|x|, |y|): si el máximo queda por debajo de
+   * (frente − 0,02) / 2^(1/6), el píxel está fuera del frente aun con el ruido. Además tiene que estar a más de 1,3 ×
+   * fundido del contorno (el borde difuso con su ruido) y del radio de las esquinas.
+   */
+  const hueco = (p: number, W: number, H: number, radio: number, fundido: number) => {
+    const k = (frente(p).min - 0.02) / 2 ** (1 / 6) - 0.004;
+    if (k <= 0) return null;
+    const inset = Math.ceil(Math.max(1.3 * fundido, radio)) + 2;
+    const x0 = Math.max(Math.ceil(W / 2 - (k * W) / 2), inset), x1 = Math.min(Math.floor(W / 2 + (k * W) / 2), W - inset);
+    const y0 = Math.max(Math.ceil(H / 2 - (k * H) / 2), inset), y1 = Math.min(Math.floor(H / 2 + (k * H) / 2), H - inset);
+    return x1 - x0 > 64 && y1 - y0 > 64 ? { x0, x1, y0, y1 } : null;
+  };
+
+  /** Copia del cuadro a la textura solo en un rectángulo (misma posición en los dos). */
+  const copiar = (x: number, y: number, w: number, h: number) => {
+    if (w <= 0 || h <= 0) return;
+    const props = renderer.properties.get(tex) as { __webglTexture?: WebGLTexture };
+    if (!props.__webglTexture) return;
+    renderer.state.bindTexture(gl.TEXTURE_2D, props.__webglTexture);
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, x, y, x, y, w, h);
+    renderer.state.unbindTexture();
+  };
+  const dibujar = () => {
+    const autoClear = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.render(scene, cam);
+    renderer.autoClear = autoClear;
+  };
 
   return {
     edgeAt: (p) => 1 - p * REACH,
+    cubre,
     setColor: (r, g, b) => { uniforms.uBg.value.set(r, g, b); },
     setBorde: (radio, fundido) => { bordeCss.radio = radio; bordeCss.fundido = fundido; },
     render(progress, time) {
@@ -136,18 +192,38 @@ export function createFrost(renderer: THREE.WebGLRenderer): Frost {
         tex.minFilter = tex.magFilter = THREE.LinearFilter;
         uniforms.tScene.value = tex;
         uniforms.uRes.value.copy(size);
+        texLista = false;
       }
-      renderer.copyFramebufferToTexture(tex);
       // En píxeles del buffer: la calidad adaptativa cambia la resolución interna sin avisar.
       const pr = renderer.getPixelRatio();
       uniforms.uRadio.value = bordeCss.radio * pr;
       uniforms.uFundido.value = Math.max(1, bordeCss.fundido * pr);
       uniforms.uP.value = progress;
       uniforms.uTime.value = time;
-      const autoClear = renderer.autoClear;
-      renderer.autoClear = false;
-      renderer.render(scene, cam);
-      renderer.autoClear = autoClear;
+      // Todo cubierto: el shader da el color de la sección en cada píxel y no lee la escena (sin copia).
+      if (cubre(progress) && texLista) { dibujar(); return; }
+
+      const W = size.x, H = size.y;
+      const h = texLista ? hueco(progress, W, H, uniforms.uRadio.value, uniforms.uFundido.value) : null;
+      if (!h) {
+        renderer.copyFramebufferToTexture(tex);
+        texLista = true;
+        dibujar();
+        return;
+      }
+      // Rendimiento: el centro (h) queda igual que la escena, así que la copia y la máscara se hacen solo en el marco
+      // alrededor. La copia se extiende 14 px hacia adentro: el desenfoque de la franja lee hasta 11 px del píxel.
+      const M = 14;
+      copiar(0, 0, W, Math.min(H, h.y0 + M));
+      copiar(0, Math.max(0, h.y1 - M), W, H - Math.max(0, h.y1 - M));
+      copiar(0, h.y0, Math.min(W, h.x0 + M), h.y1 - h.y0);
+      copiar(Math.max(0, h.x1 - M), h.y0, W - Math.max(0, h.x1 - M), h.y1 - h.y0);
+      // Cuatro tiras con tijera (en píxeles CSS para three: las multiplica por el pixel ratio y redondea).
+      const tiras = [[0, 0, W, h.y0], [0, h.y1, W, H - h.y1], [0, h.y0, h.x0, h.y1 - h.y0], [h.x1, h.y0, W - h.x1, h.y1 - h.y0]];
+      renderer.setScissorTest(true);
+      for (const [x, y, w, hh] of tiras) { renderer.setScissor(x / pr, y / pr, w / pr, hh / pr); dibujar(); }
+      renderer.setScissorTest(false);
+      renderer.setScissor(0, 0, W / pr, H / pr);
     },
     dispose() { tex.dispose(); geo.dispose(); material.dispose(); },
   };

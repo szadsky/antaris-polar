@@ -1,0 +1,37 @@
+import * as THREE from 'three';
+
+/** Soft neutral ripples: the second visual iteration. */
+export function mountLiquid() {
+ const host=document.querySelector<HTMLElement>('#contenido');
+ if(!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ let r: THREE.WebGLRenderer;
+ try { r=new THREE.WebGLRenderer({alpha:true}); } catch {return;}
+ host.append(r.domElement); r.domElement.setAttribute('aria-hidden','true'); r.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ const waves=Array.from({length:32},()=>new THREE.Vector4(0,0,-100,0));
+ const uniforms={t:{value:0},aspect:{value:1},waves:{value:waves}};
+ const mat=new THREE.ShaderMaterial({transparent:true,depthTest:false,uniforms,
+ vertexShader:`varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`varying vec2 v; uniform float t,aspect; uniform vec4 waves[32];
+ void main(){vec2 slope=vec2(0.);
+ for(int i=0;i<32;i++){vec4 w=waves[i];float age=t-w.z;if(age<0.||age>4.)continue;
+ vec2 delta=(v-w.xy)*vec2(aspect,1.);float d=length(delta),f=d-age*.30;
+ float env=exp(-f*f/.003)*exp(-age*1.25)*smoothstep(0.,.1,age);
+ float deriv=(85.*cos(f*85.)-2.*f/.003*sin(f*85.))*env;
+ slope+=delta/max(d,.001)*deriv*w.w;}
+ vec3 n=normalize(vec3(-slope,1.)),l=normalize(vec3(-.45,.65,1.));
+ float s=(dot(n,l)-l.z)*.35+(pow(max(dot(reflect(-l,n),vec3(0.,0.,1.)),0.),24.)-pow(l.z,24.))*.35;
+ float edge=smoothstep(0.,.045,v.y)*smoothstep(0.,.045,1.-v.y);
+ gl_FragColor=vec4(vec3(s>0.?1.:0.),min(abs(s),.09)*edge);}`});
+ const geo=new THREE.PlaneGeometry(2,2),scene=new THREE.Scene(),camera=new THREE.Camera();scene.add(new THREE.Mesh(geo,mat));
+ let index=0,lastMove=0,lastWave=-100,visible=false,frame=0;
+ const now=()=>performance.now()/1000;
+ function draw(){frame=0;if(!visible||document.hidden)return;uniforms.t.value=now();r.render(scene,camera);if(now()-lastWave<4.2)frame=requestAnimationFrame(draw);}
+ function start(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(draw);}
+ function add(e:PointerEvent,strength:number){const b=host!.getBoundingClientRect();lastWave=now();waves[index++%32].set((e.clientX-b.left)/b.width,1-(e.clientY-b.top)/b.height,lastWave,strength);start();}
+ const move=(e:PointerEvent)=>{if(now()-lastMove<.045)return;lastMove=now();add(e,.00055);};
+ const click=(e:PointerEvent)=>add(e,.0025);
+ const resize=new ResizeObserver(()=>{r.setSize(host.clientWidth,host.clientHeight);uniforms.aspect.value=host.clientWidth/host.clientHeight;start();});resize.observe(host);
+ const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;start();});observer.observe(host);
+ host.addEventListener('pointermove',move);host.addEventListener('pointerdown',click);document.addEventListener('visibilitychange',start);
+ import.meta.hot?.dispose(()=>{cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();host.removeEventListener('pointermove',move);host.removeEventListener('pointerdown',click);document.removeEventListener('visibilitychange',start);geo.dispose();mat.dispose();r.dispose();r.domElement.remove();});
+}
