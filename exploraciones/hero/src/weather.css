@@ -93,3 +93,10 @@ body.weather-dial-theme {
 /* Fuente de los datos dentro de la tarjeta: pie a lo ancho de las dos columnas, con separador fino. */
 .weather-card { padding-bottom: 10px; }
 .weather-source { grid-column: 1 / -1; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #b2c6d366; color: #617989; text-align: center; font: 500 10px/1.4 var(--sans); text-shadow: none; }
+/* Dos columnas iguales: el espacio entre ellas es fijo y la línea divisoria va justo en el medio. Antes la segunda
+   columna tenía margen y relleno propios (6 + 10 px) dentro de su mitad: su contenido quedaba 17 px más angosto que el
+   de Ushuaia y la línea, corrida del centro. */
+.weather-card { column-gap: 24px; }
+.weather-place + .weather-place { position: relative; padding-left: 0; margin-left: 0; border-left: 0; }
+.weather-place + .weather-place::before { content: ""; position: absolute; top: 0; bottom: 0; left: -12px; border-left: 1px solid #b2c6d366; }
+@media(max-width:640px) { .weather-card { column-gap: 20px; } .weather-place + .weather-place::before { left: -10px; } }
