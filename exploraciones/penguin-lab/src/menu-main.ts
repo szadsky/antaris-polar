@@ -96,7 +96,13 @@ async function main(){
   // escalas de la isla: tierra desde 2 cm sobre el agua, tolerancia de un cuarto de celda bajo la superficie (en el visor,
   // 25 m con celdas de ~100 m), malla 2 cm sobre el suelo, 1 m de margen en el radio final y solo la malla de la isla (delimitada por la costa)
   scale:{center:[home.x,home.z],landM:.02,tolM:.25*gridCell,liftM:.02,extraM:1,landOnly:true}});
- construction.start();
+ // Incrustada en el home, las islas se preparan antes de que se vean (al acercarse a la sección o mientras se scrollea):
+ // el armado y el revelado corren por tiempo y, si pasaban fuera de vista, al llegar la isla ya estaba completa y la
+ // animación no se veía. Por eso esperan a que la sección esté a la vista y quieta (sin pausa del home).
+ const aLaVista=()=>!embed||(!embedPausado&&!document.hidden);
+ const esperarVista=()=>new Promise<void>(r=>{if(aLaVista())return r();const t=setInterval(()=>{if(aLaVista()){clearInterval(t);r();}},100);});
+ let revelando=false;
+ void esperarVista().then(()=>{if(!revelando)construction.start();});
  let preloading=true;
  // Base antártica: modelo decorativo (reconstrucción artística), comprimido con Meshopt y texturas WebP.
  // Estructuras (base antártica, estación de comunicaciones): modelos decorativos, reconstrucciones artísticas.
@@ -411,6 +417,8 @@ async function main(){
  alCambiarActiva=()=>{renderer.setPixelRatio(densidad());renderer.setSize(innerWidth,innerHeight);snowParticles.setViewport(renderer.domElement.height,camera.fov);if(!document.hidden)renderer.render(scene,camera);};
  if(renderer.getPixelRatio()!==densidad())alCambiarActiva(); // por si la activaron mientras cargaba
  let acumulado=0;
+ // Si terminó de prepararse fuera de vista, el revelado (con lo que falte del armado) arranca al llegar a la sección.
+ await esperarVista();revelando=true;
  renderer.setAnimationLoop(()=>{const delta=clock.getDelta();if(document.hidden||embedPausado){acumulado=0;return;}
  // Sin activar: un cuadro de cada dos (30 por segundo), con el tiempo acumulado para que la animación siga a velocidad real.
  if(!embedActiva){acumulado+=delta;if(acumulado<1/30-.004)return;}else acumulado=delta;

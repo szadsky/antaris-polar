@@ -61,11 +61,14 @@
 .site-nav-bar .site-nav__list a, .site-nav-bar .site-nav__sub-toggle {
   transition: color .18s ease, text-shadow .18s ease;
 }
-.site-nav-bar .site-nav__list a:hover, .site-nav-bar .site-nav__sub-toggle:hover,
+/* texto un poco más claro que el normal (#232c45), con un halo apenas perceptible; sin brillo de fondo. El hover, solo con
+   mouse: en pantallas táctiles el toque lo dejaba pegado. */
 .site-nav-bar .site-nav__list a:focus-visible, .site-nav-bar .site-nav__sub-toggle:focus-visible {
-  /* texto un poco más claro que el normal (#232c45), con un halo apenas perceptible; sin brillo de fondo */
   color: #4b5878;
   text-shadow: 0 0 8px rgb(255 255 255 / .55);
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-nav-bar .site-nav__list a:hover, .site-nav-bar .site-nav__sub-toggle:hover { color: #4b5878; text-shadow: 0 0 8px rgb(255 255 255 / .55); }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-nav-bar .site-nav__list a, .site-nav-bar .site-nav__sub-toggle { transition: none; }
@@ -88,11 +91,15 @@
 
 .site-nav-bar a:focus-visible, .site-nav-bar button:focus-visible { outline: 2px solid var(--snb-texto); outline-offset: 4px; border-radius: 4px; }
 .site-nav-bar .site-nav__toggle { display: none; }
+/* Íconos del botón «Menú» (Heroicons, compartido/iconos.ts): tres barras cerrado, una cruz abierto. */
+.site-nav-bar .site-nav__icono { display: block; flex: none; }
+.site-nav-bar .site-nav__icono--cerrar, .site-nav-bar .site-nav.is-open .site-nav__icono--abrir { display: none; }
+.site-nav-bar .site-nav.is-open .site-nav__icono--cerrar { display: block; }
 
 @media (max-width: 760px) {
   .site-nav-bar .site-nav__brand { font-size: 17px; }
   .site-nav-bar .site-nav__toggle {
-    all: unset; box-sizing: border-box; display: block; min-height: 40px; padding: 0 16px; border-radius: 12px;
+    all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px 0 13px; border-radius: 12px;
     font: 500 15px/40px var(--snb-fuente); color: var(--snb-texto); background: var(--snb-fondo);
     box-shadow: var(--snb-sombra), var(--snb-sombra-int); cursor: pointer;
   }

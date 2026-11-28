@@ -3,9 +3,12 @@
  * con una inercia suave, cuadro a cuadro. Así la transición del hero y los textos se deslizan en vez de saltar por
  * muescas de la rueda.
  *
+ * Lo activa la barra común (compartido/navbar/navbar.ts) en todas las páginas del sitio.
+ *
  * Solo intercepta la rueda vertical. Teclado, barra de desplazamiento, táctil, anclas y scrollIntoView siguen siendo
  * nativos: cuando la página se mueve por otro lado, el objetivo se pone al día. No actúa:
  *  - con «reducir movimiento»;
+ *  - si la página no scrollea (visores a pantalla completa: la rueda es de la escena);
  *  - con Ctrl (zoom del navegador) o rueda horizontal;
  *  - si otro elemento ya usó la rueda (preventDefault, p. ej. el zoom de la escena de las islas);
  *  - dentro de un elemento con scroll propio que todavía puede moverse en ese sentido (listas desplegables).
@@ -41,7 +44,7 @@ export function activarScrollSuave(opciones: { rigidez?: number } = {}): () => v
   };
 
   const alRodar = (e: WheelEvent) => {
-    if (reducido.matches || e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (reducido.matches || e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || maximo() <= 0) return;
     for (const el of e.composedPath()) {
       if (!(el instanceof Element) || el === raiz || el === document.body) break;
       if (puedeScrollear(el, e.deltaY)) return;

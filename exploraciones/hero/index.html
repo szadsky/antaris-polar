@@ -6,6 +6,9 @@
   <title>Antaris Polar · Hero (exploración)</title>
   <meta name="description" content="Exploración del hero de Antaris Polar: ilustración en capas con parallax por profundidad, loma de nieve, pingüino y agua en Three.js." />
   <link rel="icon" href="data:," />
+  <!-- Geist Light (el título del hero) desde el primer pintado: sin esto, el título de la carga salía con la fuente de
+       respaldo y cambiaba al llegar Geist. Vite le pone el mismo nombre con hash que usa el CSS (@fontsource). -->
+  <link rel="preload" href="./node_modules/@fontsource/geist/files/geist-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/hero/estatica-render.webp" as="image" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
@@ -30,13 +33,51 @@
 
         </div>
 
-        <a class="hero-explore" href="#contenido">Explorar con sonido <span class="hero-explore__icon" data-icono="chevron-down" data-tam="16" aria-hidden="true"></span></a>
+        <a class="hero-explore" href="#contenido">Explorar con sonido <span class="hero-explore__icon" data-icono="chevron-down" data-tam="12" aria-hidden="true"></span></a>
       </div>
       <section class="hero-weather" aria-label="Clima de Ushuaia y las bases antárticas"></section>
       <p id="hero-status" class="sr-status" role="status">Preparando la escena…</p>
       <output id="hero-perf" class="hero-perf" hidden></output>
     </section>
     </div>
+    <!-- Borde de la precarga = el de la escena cargada. La escarcha en reposo (src/frost.ts, progreso 0,03, radio 24 px,
+         franja 30 px) dibuja el borde del hero con una fórmula: acá se calcula la misma, sin el desenfoque, como máscara de
+         la imagen fija y de los velos CSS, antes del primer pintado (script clásico en línea, ~10 ms). Así no se ven dos
+         bordes distintos al cargar. Si cambia el borde en frost.ts o main.ts (setBorde, ESCARCHA_REPOSO), cambiar acá. -->
+    <script>(() => {
+      const hero = document.getElementById('hero'); if (!hero) return;
+      const P = 0.03, REACH = 1.35, FEATHER = 0.22, RADIO = 24, FUNDIDO = 30, ESCALA = 0.25;
+      const fract = (x) => x - Math.floor(x), ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+      const hash = (x, y) => { x = fract(x * 123.34); y = fract(y * 456.21); const d = x * (x + 45.32) + y * (y + 45.32); x += d; y += d; return fract(x * y); };
+      const noise = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+        const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+        return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy; };
+      const fbm = (x, y) => noise(x, y) * 0.6 + noise(x * 2.03 + 17.1, y * 2.03 + 17.1) * 0.28 + noise(x * 4.1 + 3.7, y * 4.1 + 3.7) * 0.12;
+      let ultimo = '';
+      const armar = () => {
+        const r = hero.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height);
+        if (!W || !H || ultimo === W + 'x' + H) return; ultimo = W + 'x' + H;
+        const w = Math.max(8, Math.round(W * ESCALA)), h = Math.max(8, Math.round(H * ESCALA));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), px = img.data;
+        const reach = P * REACH, amp = Math.min(reach * 2.5, 1), asp = W / H;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+          const ux = (i + 0.5) / w, uy = 1 - (j + 0.5) / h, qx = ux * 2 - 1, qy = uy * 2 - 1;
+          const s = Math.pow(Math.abs(qx) ** 6 + Math.abs(qy) ** 6, 1 / 6);
+          const wob = fbm(qx * asp * 1.3, qy * 1.3) - 0.5;
+          const d = s - (1 - reach + wob * 0.32 * amp);
+          const x = ux * W, y = uy * H, bx = Math.abs(x - W / 2) - (W / 2 - RADIO), by = Math.abs(y - H / 2) - (H / 2 - RADIO);
+          const adentro = -(Math.hypot(Math.max(bx, 0), Math.max(by, 0)) + Math.min(Math.max(bx, by), 0) - RADIO);
+          const borde = 1 - ss(0, FUNDIDO, adentro + wob * FUNDIDO * 0.6);
+          const m = Math.max(ss(-0.02, FEATHER, d), borde);
+          px[(j * w + i) * 4 + 3] = Math.round((1 - m) * 255);
+        }
+        ctx.putImageData(img, 0, 0);
+        hero.style.setProperty('--borde-fundido', 'url(' + c.toDataURL() + ')');
+      };
+      armar();
+      let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(armar, 150); });
+    })();</script>
 
     <section id="contenido" class="next journey" aria-label="De Ushuaia a la Antártida"></section>
 

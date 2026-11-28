@@ -463,8 +463,8 @@ probó solo en emulación.
   (`public/LICENSES/OFL-1.1-Geist.txt`, `public/LICENSES/OFL-1.1-IBM-Plex-Mono.txt`).
 - three.js: MIT (`public/LICENSES/THREE.txt`), incluido `Water` y `waternormals.jpg`.
 - Íconos: [Heroicons](https://github.com/tailwindlabs/heroicons) 2.2.0 (Tailwind Labs), MIT
-  (`public/LICENSES/MIT-Heroicons.txt`). Se usan desde `src/iconos.ts`: `icono('chevron-right', { tam: 20 })` devuelve
-  el SVG y, en el HTML, `<span data-icono="chevron-down" data-tam="16">` se reemplaza al cargar. Para sumar uno, se
-  importa desde `heroicons/24/outline/<nombre>.svg?raw` y se agrega a `ICONOS`.
+  (`public/LICENSES/MIT-Heroicons.txt`, `compartido/iconos/LICENSE-heroicons.txt`). Los SVG usados están copiados en
+  `compartido/iconos/` y se usan desde `compartido/iconos.ts` (también la barra común): `icono('chevron-right', { tam: 20 })`
+  devuelve el SVG y, en el HTML, `<span data-icono="chevron-down" data-tam="16">` se reemplaza al cargar.
 - Capas de la ilustración: zip entregado por el equipo (`fuente/LEEME.txt`). Falta documentar su autoría y si se generó
   con IA antes de publicarla.

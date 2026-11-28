@@ -15,6 +15,8 @@
   --focus: #ffd166;
   /* Figma (Gamezone · david, nodos 2597:1016 y 2534:25) */
   --texto: #262626;
+  /* Curvas de movimiento (Emil Kowalski, .claude/skills): salida fuerte para lo que entra o responde. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --sans: Geist, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: light;
@@ -27,8 +29,13 @@ body { font: 500 16px/1.5 var(--sans); color: var(--ink); background: var(--pape
    con un halo apenas perceptible. Sobre el paisaje del hero, donde el texto es blanco, el azul es claro. */
 a { color: inherit; text-decoration: none; }
 .hero-explore, .journey-stop a, .weather-source a { transition: color .18s ease, text-shadow .18s ease; }
-.journey-stop a:hover, .weather-source a:hover, .journey-stop a:focus-visible, .weather-source a:focus-visible { color: #4b5878; text-shadow: 0 0 8px rgb(255 255 255 / .55); }
-.hero-explore:hover, .hero-explore:focus-visible { color: #cddbf0; }
+.journey-stop a:focus-visible, .weather-source a:focus-visible { color: #4b5878; text-shadow: 0 0 8px rgb(255 255 255 / .55); }
+.hero-explore:focus-visible { color: #cddbf0; }
+/* Hover solo con mouse: en pantallas táctiles el toque deja el hover pegado. */
+@media (hover: hover) and (pointer: fine) {
+  .journey-stop a:hover, .weather-source a:hover { color: #4b5878; text-shadow: 0 0 8px rgb(255 255 255 / .55); }
+  .hero-explore:hover { color: #cddbf0; }
+}
 @media (prefers-reduced-motion: reduce) { .hero-explore, .journey-stop a, .weather-source a { transition: none; } }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -44,7 +51,7 @@ a { color: inherit; text-decoration: none; }
 /* «cover» centrado en el pingüino (822 px de 1672) en pantallas angostas, igual que la cámara 3D */
 .hero-still { object-fit: cover; object-position: 49.2% 50%; }
 @media (min-aspect-ratio: 1672/941) { .hero-still { object-position: 50% 50%; } }
-.hero canvas { opacity: 0; transition: opacity .6s ease; }
+.hero canvas { opacity: 0; transition: opacity .6s var(--ease-out); }
 .hero[data-state="listo"] canvas { opacity: 1; }
 .hero[data-state="estatico"] canvas { display: none; }
 
@@ -102,7 +109,7 @@ a { color: inherit; text-decoration: none; }
 .islas-copy p { font: 500 clamp(16px, 1.25vw, 18px)/1.45 var(--sans); letter-spacing: -.01em; text-wrap: pretty; margin: 0 auto; max-width: 570px; } /* Sans 18 Medium */
 .islas-marco { position: relative; height: min(82svh, 880px); min-height: 440px; overflow: hidden; background: var(--paper); }
 .islas-marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none;
-  outline: 0; display: block; opacity: 0; transition: opacity .8s ease;
+  outline: 0; display: block; opacity: 0; transition: opacity .6s var(--ease-out);
   /* Máscara sobre el propio frame (no una capa encima): la escena se vuelve transparente hacia afuera y deja ver el
      fondo real de la página. Es un SVG: un óvalo suave (sin esquinas ni lados rectos) por un fundido vertical más ancho
      arriba (37 % del alto) que abajo (24 %), con grano fino sumado al alfa (feTurbulence, ±4 %) que trama los escalones
@@ -121,7 +128,7 @@ a { color: inherit; text-decoration: none; }
   border: 0; border-radius: 999px; font: 500 16px/1 var(--sans); letter-spacing: -.01em; color: #fff; background: rgb(14 26 43 / .82);
   box-shadow: 0 6px 22px rgb(14 26 43 / .25); cursor: pointer;
 }
-.islas-activar:hover { background: rgb(14 26 43 / .95); }
+@media (hover: hover) and (pointer: fine) { .islas-activar:hover { background: rgb(14 26 43 / .95); } }
 .islas-ayuda { max-width: 46rem; margin: 20px auto 0; padding: 0 20px; color: #4a5a70; font-size: .9rem; text-align: center; }
 .islas-ayuda kbd { font: 500 12px/1 var(--mono); padding: 2px 5px; border: 1px solid #c9d3df; border-radius: 4px; background: #fff; }
 .limpio .islas { display: none; }
@@ -140,7 +147,9 @@ a { color: inherit; text-decoration: none; }
 .hero-center h1 { position: static; margin: 0; }
 .hero-center .hero-lead { position: static; margin: 0; width: min(560px, 100%); }
 .hero-center .hero-explore { position: static; display: inline-flex; align-items: center; gap: 10px; }
-.hero-explore__icon { display: block; flex: 0 0 16px; width: 16px; height: 16px; }
+/* Chevron de «Explorar con sonido»: más chico y de trazo más grueso que el Heroicon base (1,5 → 3,5 en la grilla de 24:
+   a 12 px se ve de ≈ 1,75 px de línea). */
+.hero-explore__icon { display: block; flex: 0 0 12px; width: 12px; height: 12px; stroke-width: 3.5; }
 .hero::before {background:radial-gradient(50% 16% at 50% 50%,rgb(9 24 44 / .25),transparent);}
 .hero-explore {pointer-events:auto;top:calc(32% + clamp(48px, 4vw, 76px));font:500 14px/1.5 var(--sans);letter-spacing:.01em;color:white;min-height:44px;padding:12px;}
 .journey.next {height:auto;min-height:0;overflow:visible;background:linear-gradient(to bottom, transparent, var(--paper) 120px);color:var(--ink);padding:140px 24px 0;margin-top:-85svh;z-index:6;}
@@ -162,7 +171,7 @@ a { color: inherit; text-decoration: none; }
 .islas-station {position:absolute;z-index:5;transform:translate(-50%,-100%);padding:9px 12px;min-height:38px;border:1px solid #cbd8e2;border-radius:7px;background:#f4f7fbf5;color:#18344d;font:500 12px/1.4 var(--sans);letter-spacing:.01em;text-decoration:none;white-space:nowrap;box-shadow:0 3px 14px #15334b1a;}
 .islas-station[hidden]{display:none;}
 .islas-station::after {content:'';position:absolute;left:50%;top:100%;height:12px;border-left:1px solid #71889a;}
-.islas-station:hover {background:white;border-color:#637d92;}
+@media (hover: hover) and (pointer: fine) { .islas-station:hover {background:white;border-color:#637d92;} }
 @media(max-width:640px){.islas-toolbar{justify-content:center;padding-inline:12px;}.islas-station{font-size:10px;padding:8px;}.islas-actions .islas-activar{top:auto;bottom:auto;translate:none;}}
 
 .islas-station.is-hovered {background:#fff;border-color:#45a9d1;box-shadow:0 0 0 2px #6dc9ef55,0 4px 18px #15334b22;}
@@ -185,6 +194,9 @@ a { color: inherit; text-decoration: none; }
 
 .islas-mobile-controls[hidden],.islas-nearby[hidden] {display:none!important;}
 .islas-mobile-controls {position:relative;height:180px;background:var(--paper);padding:8px 16px;}
+/* Controles táctiles del explorador: sin selección de texto ni globo de iOS (al mantenerlos apretados agarraban el texto
+   y el botón dejaba de responder). */
+.islas-mobile-controls, .islas-mobile-controls * {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
 .islas-mobile-controls .touch-controls {height:140px;position:relative;}
 .islas-mobile-controls .touch-stick {position:absolute;left:0;top:0;width:48%;height:140px;touch-action:none;user-select:none;}
 .islas-mobile-controls .touch-stick__base {position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px;border-radius:50%;border:1px solid #b8cad6;background:#e1e9ed;}
@@ -212,23 +224,52 @@ a { color: inherit; text-decoration: none; }
    abajo. --sitio-margen es el padding lateral de .site-nav-bar (compartido/navbar/navbar.css): si cambia allá, acá
    también. El hero va a sangre: su borde difuso lo dibuja la escarcha (src/frost.ts), no el CSS. */
 .hero { --sitio-margen: max(clamp(16px, 3.33vw, 64px), env(safe-area-inset-left)); }
-/* El hero nunca queda pegado a la ventana: siempre tiene el borde difuso, y hay un solo efecto a la vez.
-   - Con WebGL: mientras carga, el hero es solo el color de fondo (como la escarcha completa). Al estar listo, la misma
-     escarcha se despeja hasta el reposo (main.ts, «entrada»): la carga es la animación del scroll al revés. Los velos y
-     el borde los dibuja WebGL (texto-escena.ts y frost.ts), así que los CSS no se muestran.
-   - Sin WebGL (data-state="estatico"): imagen fija con velos CSS y un borde difuso equivalente en CSS.
-   (Antes se reemplazaban un borde CSS y el de WebGL al cargar, y en el cambio se veían esquinas en punta.) */
-.hero:not([data-state="estatico"]) { background: var(--paper); }
-.hero:not([data-state="estatico"]) .hero-still { visibility: hidden; } /* con WebGL no se ve nunca */
-.hero[data-state="cargando"] .hero-copy { opacity: 0; }
-.hero:not([data-state="estatico"])::before, .hero:not([data-state="estatico"])::after { opacity: 0; }
-.hero[data-state="estatico"] .hero-copy::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: 24px;
-  box-shadow: inset 0 0 28px 12px var(--paper), 0 0 0 64px var(--paper);
+/* El hero nunca queda pegado a la ventana: siempre tiene el borde difuso.
+   - Precarga (y sin WebGL, data-state="estatico"): la imagen fija con velos CSS y un borde difuso equivalente en CSS, con
+     el título blanco desde el primer pintado.
+   - Con WebGL, al estar lista la escena (data-state="listo"): el canvas entra con un fundido de 0,6 s sobre la imagen (son
+     la misma vista) y, a la vez, los velos y el borde CSS se apagan: desde ahí los dibuja WebGL (texto-escena.ts y
+     frost.ts). Al terminar el fundido, la imagen se apaga.
+   Antes la carga era el fondo liso y la escarcha se despejaba al final: el hero quedaba vacío varios segundos. */
+.hero { background: var(--paper); }
+/* Borde difuso de la precarga (imagen fija y velos): una máscara con el MISMO borde que dibuja la escarcha en reposo.
+   La calcula un script en línea de index.html con la fórmula de frost.ts y la pone en --borde-fundido antes del primer
+   pintado; estos dos fundidos (horizontal y vertical, intersecados) son solo el respaldo si ese script no corre. Así no
+   se ven dos bordes distintos al cargar. Antes era una sombra interior con radio y la esquina se veía dura. */
+.hero { --borde-fundido: linear-gradient(to right, transparent 0, rgb(0 0 0 / .18) 10px, rgb(0 0 0 / .55) 21px, rgb(0 0 0 / .88) 32px, #000 42px, #000 calc(100% - 42px), rgb(0 0 0 / .88) calc(100% - 32px), rgb(0 0 0 / .55) calc(100% - 21px), rgb(0 0 0 / .18) calc(100% - 10px), transparent 100%),
+  linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .18) 10px, rgb(0 0 0 / .55) 21px, rgb(0 0 0 / .88) 32px, #000 42px, #000 calc(100% - 42px), rgb(0 0 0 / .88) calc(100% - 32px), rgb(0 0 0 / .55) calc(100% - 21px), rgb(0 0 0 / .18) calc(100% - 10px), transparent 100%); }
+.hero-still, .hero::before, .hero::after {
+  -webkit-mask-image: var(--borde-fundido); -webkit-mask-composite: source-in; -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat;
+  mask-image: var(--borde-fundido); mask-composite: intersect; mask-size: 100% 100%; mask-repeat: no-repeat;
 }
+.hero::before, .hero::after { transition: opacity .6s var(--ease-out); }
+.hero[data-state="listo"]::before, .hero[data-state="listo"]::after { opacity: 0; }
+.hero[data-state="listo"] .hero-still { opacity: 0; transition: opacity 0s .6s; } /* debajo del canvas ya opaco */
 .hero .hero-weather { left: var(--sitio-margen); bottom: max(var(--sitio-margen), env(safe-area-inset-bottom)); }
+/* En móvil, el widget del clima va centrado (el botón «Explorar con sonido» queda encima, también centrado). */
+@media (max-width: 760px) { .hero .hero-weather { left: 50%; translate: -50% 0; } }
 
 .islas-marco.expandida.touch-layout {height:calc(100dvh - 180px - env(safe-area-inset-bottom));}
 .islas-marco.touch-layout .islas-ayuda,.islas-marco.touch-layout .islas-station {display:none!important;}
 .islas-mobile-controls .touch-stick * {pointer-events:none;}
 .islas-mobile-controls {touch-action:none;}
+
+/* ── Pulido de interacción (skills de Emil Kowalski: emil-design-eng, improve-animations, mobile-native) ─────────── */
+/* Textos: entran con la imagen, con un escalonado corto (título, bajada, botón). Solo «backwards»: después manda la
+   opacidad que pone main.ts al scrollear. */
+.hero-center > h1, .hero-center > .hero-lead, .hero-copy > .hero-explore { animation: hero-texto 500ms var(--ease-out) backwards; }
+.hero-center > .hero-lead { animation-delay: 60ms; }
+.hero-copy > .hero-explore { animation-delay: 120ms; }
+@keyframes hero-texto { from { opacity: 0; transform: translateY(6px); } }
+/* Respuesta al presionar: los botones se hunden apenas (0,97) y vuelven con salida fuerte. */
+.islas-activar, .islas-cerrar, .islas-toolbar button, .hero-motion, .islas-nearby, .islas-mobile-controls .touch-btn {
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
+.islas-activar:active, .islas-cerrar:active, .islas-toolbar button:active, .hero-motion:active, .islas-nearby:active { transform: scale(0.97); }
+.islas-mobile-controls .touch-btn.pressed { transform: scale(0.95); }
+.islas-station { transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .islas-activar, .islas-cerrar, .islas-toolbar button, .hero-motion, .islas-nearby, .islas-mobile-controls .touch-btn, .islas-station { transition: none; }
+  /* Sin desplazamientos: los textos solo aparecen. */
+  .hero-center > h1, .hero-center > .hero-lead, .hero-copy > .hero-explore { animation: hero-texto-fundido 300ms ease backwards; }
+}
+@keyframes hero-texto-fundido { from { opacity: 0; } }

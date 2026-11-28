@@ -16,6 +16,8 @@
 import './navbar.css';
 import separador from './separador.svg';
 import { aplicarModo } from '../modo';
+import { activarScrollSuave } from '../scroll-suave';
+import { icono } from '../iconos';
 
 export type SitioActual = 'inicio' | 'descubrir' | 'antarisplay' | 'noticias' | 'investigaciones' | 'laboratorio' | 'islas';
 
@@ -42,6 +44,9 @@ export function mountSiteNav({ actual, base }: OpcionesNavbar): HTMLElement {
   // Pública o exploración (compartido/modo.ts): todas las páginas montan la barra primero, así el modo queda puesto
   // antes de que cada sitio arme sus paneles.
   aplicarModo();
+  // Scroll con peso en todo el sitio (compartido/scroll-suave.ts): una sola vez por página. En los visores a pantalla
+  // completa no hace nada (la página no scrollea y la rueda la usa la escena).
+  if (!(window as Window & { __scrollSuave?: boolean }).__scrollSuave) { (window as Window & { __scrollSuave?: boolean }).__scrollSuave = true; activarScrollSuave(); }
   const origen: string = base ?? import.meta.env.VITE_SITIO ?? (import.meta.env.DEV ? 'http://127.0.0.1:3410' : '');
   document.querySelector('.site-nav-bar')?.remove();
 
@@ -58,7 +63,7 @@ export function mountSiteNav({ actual, base }: OpcionesNavbar): HTMLElement {
   bar.innerHTML = `
     <a class="site-nav__brand" href="${href('inicio')}">AntarisPolar</a>
     <nav class="site-nav" aria-label="Sitios de Antaris Polar">
-      <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-lista">Menú</button>
+      <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-lista">${icono('bars-3', { tam: 18, clase: 'site-nav__icono site-nav__icono--abrir' })}${icono('x-mark', { tam: 18, clase: 'site-nav__icono site-nav__icono--cerrar' })}<span>Menú</span></button>
       <ul id="site-nav-lista" class="site-nav__list">
         ${enlace('inicio', 'Home', true)}${enlace('antarisplay', 'AntarisPlay')}${enlace('descubrir', 'Bases')}
         ${enlace('noticias', 'Noticias')}${enlace('investigaciones', 'Investigaciones')}

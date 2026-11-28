@@ -7,7 +7,8 @@ import './secciones.css';
 import './mascara-modelo.css';
 import { PAGINAS, type Pagina, type Paper, type Tarjeta } from './contenido';
 import { mountModelo } from './modelo';
-import { icono } from '../iconos';
+import { icono } from '../../../../compartido/iconos';
+import { arrastrable } from './arrastre';
 
 /**
  * Páginas interiores Noticias e Investigaciones (Figma «Gamezone · david», nodo 2529:5): hero con el título a la
@@ -111,7 +112,7 @@ function creditosAgrupados(tarjetas: Tarjeta[]): HTMLElement[] {
   return [creditos];
 }
 
-// Flechas: Heroicons (src/iconos.ts), a 20 px para conservar el tamaño visual de las anteriores.
+// Flechas: Heroicons (compartido/iconos.ts), a 20 px para conservar el tamaño visual de las anteriores.
 
 function seccion(titulo: string, tarjetas: Tarjeta[], n: number) {
   const s = el('section', 'sec-carrusel');
@@ -128,6 +129,7 @@ function seccion(titulo: string, tarjetas: Tarjeta[], n: number) {
   const pista = el('ul', 'sec-pista');
   pista.setAttribute('aria-label', titulo);
   for (const t of tarjetas) pista.append(tarjeta(t));
+  arrastrable(pista); // arrastrar con el mouse (con el dedo y el trackpad ya desliza)
   const contador = el('p', 'sec-contador');
   contador.setAttribute('aria-live', 'polite');
   s.append(cab, pista, contador);

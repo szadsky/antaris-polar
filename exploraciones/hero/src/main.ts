@@ -1,5 +1,5 @@
-import { montarIconos } from './iconos';
-montarIconos(); // íconos del HTML (Heroicons, src/iconos.ts)
+import { montarIconos } from '../../../compartido/iconos';
+montarIconos(); // íconos del HTML (Heroicons, compartido/iconos.ts)
 import { mountWeather } from './weather';
 mountWeather();
 import { mountDeviceParallax } from './device-parallax';
@@ -19,7 +19,6 @@ import { createPenguin } from './penguin';
 import { createGrass } from './grass';
 import { createFrost } from './frost';
 import { createTextoEscena, pintarGradienteCss } from './texto-escena';
-import { activarScrollSuave } from './scroll-suave';
 import { loadTerrainTextures } from './snow/terrain-textures';
 
 /**
@@ -39,21 +38,28 @@ const perfEl = document.getElementById('hero-perf');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = matchMedia('(pointer: coarse)').matches;
 
-// Movimiento de la cámara (m): lateral, vertical y subida con el scroll. Mira siempre al mismo punto a 40 m.
-const MOVE = { x: 0.22, y: 0.08, scroll: 0.6 };
-const PIVOT_M = 40;
-// Parallax por profundidad dentro de cumbres y laderas (px de la referencia por unidad de movimiento).
-// Desplazamiento máximo de la malla elástica (px de la referencia). Las cumbres usan todo el rango (hasta 34 × 10 px en
-// sus faldas, 0 en los picos); las laderas, 0,2–0,4 (7–14 px, casi en bloque). Ajustes por capa: DEPTH_DEFAULTS y el panel.
-const DEPTH_PARALLAX_PX = new THREE.Vector2(34, 10);
+// Movimiento de la cámara (m): lateral, vertical y subida con el scroll.
+// Parallax óptico: con el mouse la cámara se corre y mira a un punto lejano (PIVOT_M). Así cada cosa se mueve en la
+// pantalla según 1/distancia: lo cercano (el pingüino a ~11 m, ≈ 28 px de la referencia por lado) reacciona mucho, el
+// agua y los barcos (60–800 m) poco y las montañas (5–9 km) apenas (≈ 3,5 px), como al mover la cabeza frente a un
+// paisaje. Antes miraba a un punto a 40 m: el fondo entero giraba ≈ 10 px en contra y, con el relieve, las montañas se
+// movían tanto como el pingüino.
+const MOVE = { x: 0.2, y: 0.08, scroll: 0.6 };
+const PIVOT_M = 100;
+// Con el scroll, la cámara sube y se inclina igual que antes (como si mirara a un punto a 40 m): la transición no cambia.
+const PIVOT_SCROLL_M = 40;
+// Parallax por profundidad dentro de cumbres y laderas (px de la referencia por unidad de movimiento): el volumen de las
+// montañas, sutil (están a kilómetros: casi no hay parallax real entre sus partes). Las laderas, más cerca, se mueven
+// algo más (0,2–0,4: 3–6 px) que las cumbres (hasta 3 px en las faldas, 0 en los picos). Antes era 34 × 10: la malla
+// se deformaba a la vista. Ajustes por capa: DEPTH_DEFAULTS y el panel.
+const DEPTH_PARALLAX_PX = new THREE.Vector2(16, 5);
 
 function webglAvailable() {
   if (params.has('sinwebgl')) return false; // prueba de la alternativa sin WebGL
   try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; }
 }
 
-// Scroll con peso (src/scroll-suave.ts): también sin WebGL, para toda la página.
-activarScrollSuave();
+// Scroll con peso: lo activa la barra común (compartido/scroll-suave.ts) en todas las páginas, también sin WebGL.
 
 async function start() {
   if (!webglAvailable()) { hero.dataset.state = 'estatico'; statusEl && (statusEl.textContent = 'Vista estática: este navegador no tiene WebGL 2.'); return; }
@@ -210,13 +216,14 @@ async function start() {
   // velos y el cambio a la copia WebGL siguen usando el progreso real del scroll (frostCur).
   const ESCARCHA_REPOSO = 0.03;
   const escarchaVisible = (p: number) => ESCARCHA_REPOSO + p * (1 - ESCARCHA_REPOSO);
-  // Entrada: al cargar, el hero arranca cubierto por la escarcha y se despeja hasta el reposo, como el scroll al revés.
-  // Así la carga es la misma animación (un solo borde, sin reemplazos). Con el scroll ya avanzado manda el scroll.
+  // Entrada de escarcha al cargar (despejarse hasta el reposo): desactivada. La precarga ahora es la imagen fija con el
+  // título (style.css) y la escena entra con un fundido sobre ella; `entrada()` queda en 0. Se conserva por si se quiere
+  // volver a ese efecto.
   const ENTRADA_S = 1.6;
   let entradaDesde = -1; // performance.now() del inicio; −1 = todavía no empezó
   const entrada = () => {
     if (still()) return 0;
-    if (entradaDesde < 0) return 1;
+    if (entradaDesde < 0) return 0; // sin escarcha de entrada: los primeros cuadros ya son la vista en reposo
     const k = Math.min(1, Math.max(0, (performance.now() - entradaDesde) / 1000 / ENTRADA_S));
     return 1 - k * k * (3 - 2 * k);
   };
@@ -262,7 +269,9 @@ async function start() {
   /** Cámara desde el desplazamiento suavizado (current: −1…1 por eje) y el scroll (0…1). */
   const applyCamera = () => {
     camera.position.set(basePos.x + current.x * MOVE.x, basePos.y - current.y * MOVE.y + scrollCur * MOVE.scroll, basePos.z);
-    camera.lookAt(pivot.x, pivot.y + scrollCur * MOVE.scroll * 0.4, pivot.z);
+    // Inclinación del scroll como antes: (subida − subida del objetivo) / distancia = 0,6 × subida / PIVOT_SCROLL_M.
+    const sube = scrollCur * MOVE.scroll;
+    camera.lookAt(pivot.x, pivot.y + sube - sube * 0.6 * (PIVOT_M / PIVOT_SCROLL_M), pivot.z);
     backdrop.parallax.value.set(-current.x * DEPTH_PARALLAX_PX.x, current.y * DEPTH_PARALLAX_PX.y);
   };
   renderer.setAnimationLoop(() => {
@@ -313,12 +322,13 @@ async function start() {
     frost.render(escarchaVisible(pVista), still() ? 0 : t);
     fadeCopy(pVista);
     if (firstFrame) firstFrame = false;
-    // «listo» (el canvas aparece sobre el color de fondo) recién con varios cuadros completos ya presentados. Los primeros
-    // cuadros son la escarcha completa, igual al fondo: el canvas entra sin que se note, y después de su fundido (0,6 s)
-    // la escarcha se despeja.
+    // «listo» recién con varios cuadros completos ya presentados (los primeros compilan shaders y suben texturas con el
+    // canvas todavía transparente). Ahí el canvas entra con un fundido sobre la imagen fija.
     if (++cuadrosDibujados === 3) {
       hero.dataset.state = 'listo';
-      entradaDesde = performance.now() + 600;
+      // Sin entrada de escarcha: la precarga ya muestra el paisaje (imagen fija) y la escena entra con un fundido sobre
+      // ella (style.css). La entrada queda terminada desde el principio.
+      entradaDesde = performance.now() - ENTRADA_S * 1000;
       const ms = Math.round(performance.now() - t0);
       (window as unknown as { __hero: unknown }).__hero = { readyMs: ms };
       statusEl && (statusEl.textContent = '');

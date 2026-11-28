@@ -26,6 +26,10 @@ export function setupTouchControls(o: { onJump: () => void; onFirstTouch: () => 
       <button type="button" class="touch-btn touch-btn--jump" aria-label="Saltar">Saltar</button>
     </div>`;
   document.body.append(root);
+  // Al mantener apretado un botón o el joystick, el navegador no debe abrir el menú contextual ni seleccionar el texto
+  // (si no, el botón deja de recibir la presión). El CSS además quita la selección (user-select) y el globo de iOS.
+  root.addEventListener('contextmenu', (e) => e.preventDefault());
+  root.addEventListener('selectstart', (e) => e.preventDefault());
   const zone = root.querySelector<HTMLElement>('.touch-stick')!, base = root.querySelector<HTMLElement>('.touch-stick__base')!, knob = root.querySelector<HTMLElement>('.touch-stick__knob')!;
   const jump = root.querySelector<HTMLButtonElement>('.touch-btn--jump')!, slide = root.querySelector<HTMLButtonElement>('.touch-btn--slide')!;
 
