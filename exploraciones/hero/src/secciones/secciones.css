@@ -172,3 +172,14 @@ a:hover .es-truncado > .js-trunca__movil, a:focus-visible .es-truncado > .js-tru
 @media (hover: hover) and (pointer: fine) { .sec-tarjeta__marco:active, .sec-paper:active { transform: scale(0.99); } }
 .sec-pista.es-arrastre .sec-tarjeta__marco:active { transform: none; }
 @media (prefers-reduced-motion: reduce) { .sec-flecha, .sec-tarjeta__marco, .sec-paper { transition: none; } }
+
+/* Foco: al pasar el mouse (o el foco del teclado) por una tarjeta o un paper, los demás del mismo grupo se esfuman
+   (transparencia y un desenfoque leve) y queda en primer plano el que se mira. Solo con mouse (en táctil no hay hover) y
+   nunca mientras se arrastra la pista. Desenfoque de 2 px: liviano, solo en las tarjetas visibles del grupo. */
+@media (hover: hover) and (pointer: fine) {
+  .sec-tarjeta, .sec-papers__lista > li { transition: opacity 220ms ease, filter 220ms ease; }
+  .sec-pista:not(.es-arrastre):has(.sec-tarjeta__marco:hover, .sec-tarjeta__marco:focus-visible) .sec-tarjeta:not(:hover, :focus-within),
+  .sec-papers__lista:has(.sec-paper:hover, .sec-paper:focus-visible) > li:not(:hover, :focus-within) { opacity: .35; filter: blur(2px) saturate(.8); }
+  .sec-tarjeta:hover, .sec-tarjeta:focus-within { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .sec-tarjeta, .sec-papers__lista > li { transition: none; } }
